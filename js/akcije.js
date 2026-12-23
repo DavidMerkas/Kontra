@@ -132,12 +132,6 @@ function play() {
     ];
   }
   if (!f.path) f.k = null;
-  if (!f.t && f.k)
-    shout(
-      { kriz: 'Križanje', blok: 'Blok pivota', krilo: 'Krilo' }[f.k],
-      '#f4f7ff',
-      f.k === 'blok' ? 'Trči po bijeloj strelici' : 'Dodaj kad Pas pozeleni',
-    );
   drawStick();
 }
 // kome dodati u dogovorenoj akciji, kad je put čist
@@ -235,83 +229,6 @@ function botPlay(p, dt) {
   return true;
 }
 
-/* ---------- strelica na podu ---------- */
-// Pokazuje dogovoreno kretanje: zeleno je put suigrača ili dodavanja, bijelo tvoj put.
-const RIB = 28;
-const rib = (() => {
-  const g = new THREE.BufferGeometry(),
-    uv = [],
-    ix = [];
-  for (let i = 0; i <= RIB; i++) {
-    uv.push(i / RIB, 0, i / RIB, 1);
-    if (i < RIB) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  }
-  // vrh strelice
-  uv.push(0.05, 0.5, 0.05, 0.5, 0.05, 0.5);
-  const n = (RIB + 1) * 2;
-  ix.push(n, n + 1, n + 2);
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((n + 3) * 3), 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
-  g.setIndex(ix);
-  const t = tex(64, 8, (c, w, h) => {
-    c.fillStyle = '#fff';
-    c.fillRect(0, 0, w * 0.64, h);
-  });
-  t.wrapS = THREE.RepeatWrapping;
-  t.repeat.x = 7;
-  const m = new THREE.Mesh(g, flat(0xffffff, { map: t, transparent: true, depthWrite: false, side: 2 }));
-  m.frustumCulled = false;
-  m.renderOrder = 2;
-  m.visible = false;
-  m.t = t;
-  scene.add(m);
-  return m;
-})();
-function ribDraw(rdt) {
-  const f = FT;
-  rib.visible = !!(on && f && !f.wait && !f.t && f.path && f.tm < 2.4 && view === 'side' && !dead);
-  if (!rib.visible) return;
-  const [a, b, c] = f.path,
-    P = rib.geometry.attributes.position,
-    q = P.array,
-    at_ = (u) => {
-      const v = 1 - u;
-      // krivulja kroz sve tri točke
-      const bx = 2 * b[0] - (a[0] + c[0]) / 2,
-        bz = 2 * b[1] - (a[1] + c[1]) / 2;
-      return [v * v * a[0] + 2 * u * v * bx + u * u * c[0], v * v * a[1] + 2 * u * v * bz + u * u * c[1]];
-    };
-  let n = 0;
-  const put = (x, z) => {
-    q[n++] = x;
-    q[n++] = 0.032;
-    q[n++] = z;
-  };
-  let nx = 0,
-    nz = 1;
-  for (let i = 0; i <= RIB; i++) {
-    const [x, z] = at_(i / RIB),
-      [x2, z2] = at_(Math.min(1, i / RIB + 0.01)),
-      [x1, z1] = at_(Math.max(0, i / RIB - 0.01)),
-      l = Math.hypot(x2 - x1, z2 - z1) || 1;
-    nx = -(z2 - z1) / l;
-    nz = (x2 - x1) / l;
-    put(x + nx * 0.1, z + nz * 0.1);
-    put(x - nx * 0.1, z - nz * 0.1);
-  }
-  const [ex, ez] = at_(1);
-  put(ex + nx * 0.34, ez + nz * 0.34);
-  put(ex - nx * 0.34, ez - nz * 0.34);
-  put(ex + nz * 0.62, ez - nx * 0.62);
-  P.needsUpdate = true;
-  rib.material.color.setHex(f.k === 'blok' ? 0xffffff : 0x3dff7c);
-  rib.material.opacity = cl((2.4 - f.tm) / 0.5, 0, 0.95);
-  // isprekidano je dodavanje, puna crta je trčanje
-  const ps = f.k === 'krilo';
-  rib.t.repeat.x = ps ? 7 : 0.0001;
-  if (!ps) rib.t.offset.x = 0.2;
-  else if (!calm) rib.t.offset.x -= rdt * 1.6;
-}
 document.querySelectorAll('[data-a]').forEach((b) =>
   b.addEventListener('pointerdown', (e) => {
     e.preventDefault();

@@ -391,7 +391,7 @@ function how() {
           ['Varka', 'Kad krug oko braniča pozeleni, prevari ga i prođi'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
-          ['Zaustave te', 'Odaberi akciju pa prati strelicu na podu. Kreni nastavlja bez akcije'],
+          ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
           ['Obrana', 'Priđi sprijeda i stisni Kontakt kad krug pozeleni. S leđa je faul'],
           [
             'Golman',
@@ -404,7 +404,10 @@ function how() {
           ['Varka', 'Stisni R kad krug oko braniča pozeleni'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Klikni za skok pa klikni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
-          ['Zaustave te', 'Akciju biraš klikom ili tipkama 1, 2 i 3. Prati strelicu, razmaknica kreće odmah'],
+          [
+            'Zaustave te',
+            'Akciju biraš klikom ili tipkama 1, 2 i 3. Dodaj kad suigrač digne ruku, razmaknica kreće odmah',
+          ],
           ['Obrana', 'Priđi sprijeda i klikni kad krug pozeleni. S leđa je faul. Q mijenja igrača'],
           [
             'Golman',

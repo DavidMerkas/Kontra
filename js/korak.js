@@ -227,6 +227,11 @@ function step(rdt) {
       lane(B.by, p, field(1 - p.t)) > 0.75
     )
       o.call = 1;
+    // u akciji ruku diže samo onaj kome treba dodati, i to kad je put čist
+    if (FT && !FT.wait && !FT.t && FT.k && FT.k !== 'blok' && !p.t) {
+      if (p === FT.r && playOpen()) o.call = 1;
+      else delete o.call;
+    }
     if (p.mood === 'yay' && !calm && !(CEL && CEL.p === p)) p.h = Math.abs(Math.sin(time * 8 + p.lane)) * 0.3;
     if (o.run === null) delete o.run;
     pose(p.c, o);
@@ -258,7 +263,6 @@ function step(rdt) {
   ballS.scale.setScalar(1 / (1 + B.p.y * 0.25));
   $('tip').classList.toggle('up', view === 'gk');
   const side = on && view === 'side' && !dead && !AUT && !GRB;
-  ribDraw(rdt);
   rT.visible = !!TU && on && ST[TU.i].f === 'run' && !TU.done;
   if (rT.visible) {
     rT.position.set(5, 0.03, -2);
