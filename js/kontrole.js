@@ -105,7 +105,7 @@ function mouseGlove() {
   const o = V(0, 0, 0);
   if (ray.ray.intersectPlane(gp, o)) {
     want.z = cl(latP(k, o.x, o.z), -k.W, k.W);
-    want.y = cl(o.y, 0.1, 1.95);
+    want.y = cl(o.y, 0.1, topY());
   }
 }
 function mateAt(x, y, r) {
@@ -655,6 +655,7 @@ function frame(n) {
   requestAnimationFrame(frame);
 }
 window.kontra = {
+  topY,
   legE,
   nets,
   throwIn,

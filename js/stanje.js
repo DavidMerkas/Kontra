@@ -229,7 +229,7 @@ function shout(t, c = '#f4f7ff', sub, card) {
   const plain = /^(Poluvrijeme|Kraj|Neriješeno)/.test(t);
   void e.offsetWidth;
   e.className =
-    (t === 'Brani!' ? 'warn' : BIG.test(t) ? 'big' : 'pill') +
+    (t === 'Brani!' || t === 'Lob!' ? 'warn' : BIG.test(t) ? 'big' : 'pill') +
     (plain ? '' : c === '#a9b8e0' ? ' bad' : ' good') +
     ' on';
 }

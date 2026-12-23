@@ -45,6 +45,8 @@ function glove(k, z, y, sp, dt) {
 }
 // Položaj gljivice = položaj ruku u golu (krug rastegnut u pravokutnik da se dosegnu kutovi). Blizu lopte malo pomogne.
 
+// na lob golman može skočiti, pa ruke dosegnu iznad prečke
+const topY = () => (B.f && B.f.type === 2 && B.f.s < 0 && kp[0].d < 1.3 ? 2.4 : 1.95);
 function stickGlove(k, lock) {
   const x = inp.x,
     y = -inp.z,
@@ -52,7 +54,7 @@ function stickGlove(k, lock) {
   want.m = true;
   want.z = cl(x * q, -1, 1) * k.W;
   const v = cl(y * q, -1, 1);
-  want.y = 1.1 + v * (v > 0 ? 0.85 : 1);
+  want.y = 1.1 + v * (v > 0 ? topY() - 1.1 : 1);
   const f = B.f;
   if (lock && f.u > 0.13 && !B.kd) {
     const d = Math.hypot(f.kz - want.z, f.k.y - want.y);
@@ -100,9 +102,9 @@ function keepers(dt, rdt) {
       const m = (d > k.d ? 5.6 : d < k.d && S ? 5 : 3) * dt;
       k.d += cl(d - k.d, -m, m);
     }
-    if (lock && B.f.type === 2 && !B.kd && B.f.t > 0.12 && k.d > 0.6 && (t === 1 || !inp.shoot)) {
+    if (lock && B.f.type === 2 && !B.kd && B.f.t > 0.12 && k.d > 0.6) {
       const f = B.f;
-      k.d = Math.max(0.6, k.d - (t ? 1.75 : 3.4) * dt);
+      k.d = Math.max(0.6, k.d - (t ? 1.75 : inp.shoot ? 1.7 : 3.6) * dt);
       gf(k, t);
       cross(f, k);
     }
@@ -154,11 +156,12 @@ function keepers(dt, rdt) {
     p.x = k.px + k.vx * k.b;
     p.z = k.pz + k.vz * k.b;
     p.yaw = Math.atan2(k.ux, k.uz);
-    p.c.g.position.set(p.x, 0, p.z);
+    const hop = t === 0 ? Math.max(0, k.y - 1.9) : 0;
+    p.c.g.position.set(p.x, hop, p.z);
     p.c.g.rotation.y = p.yaw;
     if (B.mode === 'held' && B.by === p && !(p.ct > 0.14)) pose(p.c, { arm: B.t < 0.25 ? 0 : 1, t: time });
     else if (p.mood) pose(p.c, { [p.mood]: 1, t: time });
-    else keep(p.c, s * k.x, k.y, s * k.b, legE(k), s * k.ls, k.ly);
+    else keep(p.c, s * k.x, k.y - hop, s * k.b, legE(k), s * k.ls, k.ly);
     ease(p.c, view === 'gk' && t === 0 ? Math.max(dt, rdt) : dt, 30);
     p.c.sh.position.set(p.x, 0.015, p.z);
   }

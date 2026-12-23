@@ -370,7 +370,7 @@ function ball(dt) {
           (df ? (f.type === 2 ? 0.32 : 0.25) : f.type === 2 ? 0.45 : 0.33) +
           (df && f.pen ? 0.1 : 0) +
           (df ? LV().gr : 0) +
-          (kp[df].d - 0.6) * (df ? 0.11 : 0.2),
+          (df ? (kp[df].d - 0.6) * 0.11 : f.type === 2 ? 0 : (kp[df].d - 0.6) * 0.2),
         K = kp[df];
       const lg = df === 0 && legE(K) > 0.55 && legHit(K, f.kz, f.k.y);
       if (touches(K, f.kz, f.k.y, gr) || lg) {

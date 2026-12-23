@@ -396,7 +396,7 @@ function botShotStep(dt) {
       p,
       V(
         g,
-        ty === 2 ? 1.5 : ty === 1 ? rnd(0.5, 1.2) : pick([rnd(0.2, 0.5), rnd(0.8, 1.2), rnd(1.45, 1.85)]),
+        ty === 2 ? rnd(1.05, 1.35) : ty === 1 ? rnd(0.5, 1.2) : pick([rnd(0.2, 0.5), rnd(0.8, 1.2), rnd(1.45, 1.85)]),
         s * rnd(0.45 + (LV().aim - 0.6) * 1.5, 1.3) * (ty === 2 ? 0.6 : 1),
       ),
       0,
@@ -404,6 +404,7 @@ function botShotStep(dt) {
       ty,
     );
     B.f.pen = E.pen;
+    if (ty === 2 && mode !== 'tut') shout('Lob!', '#a9b8e0', k.d > 1.2 ? 'Natrag na crtu' : 'Ruke gore');
     E = null;
   }
 }
