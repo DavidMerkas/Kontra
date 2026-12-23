@@ -140,6 +140,7 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
   near = (l, o) => (l.length ? l.reduce((a, p) => (d2(p, o) < d2(a, o) ? p : a)) : NIL);
 function give(p, s = 0.7) {
   const g = V(p.x, 1.1, p.z).distanceTo(B.p);
+  $('gb').hidden = true;
   B.gp = g > 0.15 && g < 2.2 ? B.p.clone() : null; // lopta doklizi u ruku umjesto da preskoči
   B.lt = p.t;
   AUT = null;
@@ -188,26 +189,27 @@ function kick(t) {
   ctrl = near(field(0), B.by);
   whistle();
   camera(1);
-  if (t === 0)
-    tip('go', touch ? 'Lijevi palac trči. Pas ili tap na suigrača dodaje.' : 'WASD trči. Klikni suigrača za pas.');
-  else
-    tip(
-      'def',
-      touch
-        ? 'Priđi sprijeda i stisni Kontakt na zeleno. Na šut postaješ golman.'
-        : 'Priđi sprijeda i klikni na zeleno. Na šut postaješ golman.',
-    );
+  if (t === 0) tip('go', touch ? 'Zeleni krug: čist pas' : 'WASD trči, E dodaje');
+  else tip('def', touch ? 'Priđi sprijeda, Kontakt na zeleno' : 'Priđi sprijeda, klikni na zeleno');
 }
-function tip(k, s, sec = 5) {
+function tip(k, s, sec = 3) {
   if (mode === 'tut') return;
-  if (k && tips[k] > 1) return;
-  tips[k] = (tips[k] || 0) + 1;
+  if (k) {
+    // svaki savjet samo dva puta ukupno, i nakon ponovnog otvaranja igre
+    const l = mem('kontra-savjeti', {});
+    if (tips[k] || l[k] > 1) return;
+    tips[k] = 1;
+    l[k] = (l[k] || 0) + 1;
+    keepS('kontra-savjeti', l);
+  }
   $('tip').textContent = s;
   $('tip').hidden = false;
   tipT = sec;
 }
 let tipT = 0;
-function shout(t, c = '#f4f7ff', sub) {
+// Velik natpis samo za obrane i prijelaze, sve ostalo je mala poruka ispod rezultata da ne zaklanja igru.
+const BIG = /^(Ulovio|Obrana|Nogom|Skinuo|Poluvrijeme|Kraj|Neriješeno)/;
+function shout(t, c = '#f4f7ff', sub, card) {
   const e = $('call');
   e.className = '';
   e.textContent = t;
@@ -216,7 +218,40 @@ function shout(t, c = '#f4f7ff', sub) {
     q.textContent = sub;
     e.append(q);
   }
-  e.style.color = c === '#f4f7ff' || c === '#3dff7c' ? c : '#ffb3b8';
+  if (card) {
+    const q = document.createElement('em');
+    if (card === 2) {
+      q.className = 'out';
+      q.textContent = 'van';
+    }
+    e.append(q);
+  }
+  const plain = /^(Poluvrijeme|Kraj|Neriješeno)/.test(t);
   void e.offsetWidth;
-  e.className = 'on';
+  e.className =
+    (t === 'Brani!' ? 'warn' : BIG.test(t) ? 'big' : 'pill') +
+    (plain ? '' : c === '#a9b8e0' ? ' bad' : ' good') +
+    ' on';
+}
+// traka za gol i skok brojke na semaforu
+function goalBar(t, p, why) {
+  const e = $('gb'),
+    n = $('s' + t);
+  e.hidden = true;
+  $('gn').textContent = p ? CAST[t][T[t].indexOf(p)].n : '';
+  $('gn').hidden = !p;
+  $('gt').textContent = t ? 'Gol za njih' : 'Gool!';
+  $('gs').textContent = t ? (p ? nameOf(p) + '\n' : '') + (why || '') : (why || '').replace(', ', '\n');
+  e.className = t ? 'them' : 'us';
+  void e.offsetWidth;
+  e.hidden = false;
+  n.classList.remove('up');
+  void n.offsetWidth;
+  n.classList.add('up');
+  if (!t && !calm) {
+    const f = $('fl');
+    f.className = '';
+    void f.offsetWidth;
+    f.className = 'on';
+  }
 }

@@ -202,12 +202,19 @@ function goal(t, why) {
     RQ = { p: shotBy.p, kmh: shotBy.kmh, t0: shotBy.t, z: B.p.z, y: B.p.y, as: shotBy.as };
     dead = 1.3;
   }
-  shout(good ? 'Gool!' : 'Gol za njih', good ? '#f4f7ff' : '#a9b8e0', why);
+  $('call').className = '';
+  $('call').textContent = good ? 'Gool!' : 'Gol za njih';
+  goalBar(t, shotBy && shotBy.p.t === t ? shotBy.p : null, why);
+  stopF = calm ? 0 : 0.1;
   cheer = good ? 1 : 0.3;
   field(t).forEach((p) => (p.mood = 'yay'));
   T[1 - t].forEach((p) => (p.mood = 'sad'));
   buzz(good ? [40, 40, 90] : 30);
-  if (good) burst(GX - 0.5, 1.6, B.p.z);
+  if (good) {
+    burst(GX - 0.5, 1.6, B.p.z);
+    thud(70, 0.9, 0.9);
+    sweep(300, 1400, 0.5);
+  }
   if (!calm) shake = 0.2;
   next = 1 - t;
   hold = 0.9;

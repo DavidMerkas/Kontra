@@ -170,6 +170,7 @@ const sph = new THREE.SphereGeometry(1, 16, 12),
   scene.add(u);
 }
 // golovi
+const postM = {}; // materijal okvira po golu, da onaj ispred kamere može postati proziran
 for (const s of [1, -1]) {
   const x = s * GX,
     pt = tex(16, 160, (g) => {
@@ -179,6 +180,7 @@ for (const s of [1, -1]) {
       }
     }),
     pm = new THREE.MeshBasicMaterial({ map: pt });
+  postM[s] = pm;
   const post = (l, px, y, z, rx) => {
     const g = new THREE.BoxGeometry(0.11, l, 0.11),
       m = new THREE.Mesh(g, pm);

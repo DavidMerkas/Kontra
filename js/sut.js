@@ -53,11 +53,7 @@ function tryShot() {
   drawStick();
   sweep(300, 1600);
   thud(80, 0.3, 0.1);
-  tip(
-    'sh',
-    S.out ? 'Golman izlazi? Pogodi iznad gola za lob' : (touch ? 'Tapni' : 'Klikni') + ' kut gola kad ekran pozeleni',
-    4,
-  );
+  tip('sh', S.out ? 'Golman je vani: lob iznad gola' : 'Na zeleno ' + (touch ? 'tapni' : 'klikni') + ' kut gola', 4);
 }
 const T_AIR = 0.86,
   spread = (q) => 0.04 + 0.46 * Math.pow(1 - q, 1.4),

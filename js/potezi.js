@@ -3,7 +3,8 @@
 /* ---------- varka ---------- */
 // Lažni korak u jednu stranu pa prodor u drugu. Uspije samo na pravoj udaljenosti od braniča; isti branič ne nasjeda dvaput zaredom.
 const VK = [0.95, 2.35];
-let vkCd = 0;
+let vkCd = 0,
+  vkM = 1;
 const vkFor = () => {
   const h = B.by;
   if (
@@ -48,7 +49,7 @@ function feint() {
   if (Math.abs(h.z) > HW - 1.4) sd = fx * sd * h.z > 0 ? -sd : sd;
   h.vk = 0.46;
   h.vd = { fx, fz, px: -fz * sd, pz: fx * sd };
-  vkCd = ok ? 1.4 : 2;
+  vkCd = vkM = ok ? 1.4 : 2;
   sweep(700, 1500, 0.16);
   buzz(15);
   if (ok) {
@@ -239,7 +240,8 @@ function foul(o, v, air) {
   shout(
     pen ? 'Sedmerac!' : 'Faul!',
     v.t === 0 ? '#f4f7ff' : '#a9b8e0',
-    nameOf(o) + (card ? ', ' + card : '') + (pen ? '' : v.t ? '. Lopta gostima' : '. Tvoja lopta'),
+    nameOf(o) + (pen ? '' : v.t ? ', lopta gostima' : ', tvoja lopta'),
+    card === 'isključenje' ? 2 : card ? 1 : 0,
   );
   stopT = pen ? 1.3 : 1;
   v.vx = v.vz = 0;
@@ -277,9 +279,9 @@ function penalty(v) {
     k.y = 1;
     want.z = 0;
     want.y = 1;
-    tip(0, 'Njihov sedmerac. Pripremi se!', 2);
+    tip(0, 'Njihov sedmerac', 2);
   } else {
     ctrl = v;
-    tip(0, touch ? 'Kad pozeleni, tapni kut gola' : 'Kad pozeleni, klikni kut gola', 6);
+    tip(0, touch ? 'Na zeleno tapni kut gola' : 'Na zeleno klikni kut gola', 6);
   }
 }

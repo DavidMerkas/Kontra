@@ -2,6 +2,22 @@
 
 /* ---------- kontrole ---------- */
 let uiK = '';
+const IC = {
+    sut: '<circle cx="16" cy="8.5" r="5.5"/><path d="M2 9h5M3 14.5h7M7 20h9"/>',
+    pas: '<path d="M4 17c2-7 8-9 15-7"/><path d="M14 5l5.5 5L14 14.5"/>',
+    varka: '<path d="M5 21l5-6-6-5 9-7"/><path d="M8 3h5v5"/>',
+    kont: '<path d="M12 21c-5-2-8-5-8-10V6l8-3 8 3v5c0 5-3 8-8 10z"/><path d="M8.5 11.5l2.5 2.5 4.5-5"/>',
+    drugi: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',
+    van: '<path d="M12 21V6M5.5 12L12 5l6.5 7"/>',
+  },
+  lab = (e, i, t, s) => {
+    e.innerHTML = '<svg viewBox="0 0 24 24">' + IC[i] + '</svg>' + t + (s ? '<small>' + s + '</small>' : '');
+  };
+let wasMe = null,
+  mePop = 0,
+  wasP = -1;
+lab($('vk'), 'varka', 'Varka');
+document.querySelectorAll('.ab').forEach((b) => b.addEventListener('pointerdown', () => buzz(8)));
 function ui(can) {
   const def = on && poss === 1 && view === 'side' && !dead,
     m =
@@ -29,13 +45,10 @@ function ui(can) {
   $('vk').hidden = !(m === 'a' || m === 'o' || m === 'V');
   a.hidden = !m || m === 'p' || m === 'V';
   b.hidden = !'aodwp'.includes(m) || !m;
-  a.innerHTML =
-    m === 'd' || m === 'D'
-      ? '<span style="font-size:23px">Kontakt</span>'
-      : m === 'e'
-        ? 'Izađi<small>' + (touch ? 'drži' : 'drži klik') + '</small>'
-        : 'Šut';
-  b.textContent = m === 'd' ? 'Drugi' : 'Pas';
+  if (m === 'd' || m === 'D') lab(a, 'kont', 'Kontakt');
+  else if (m === 'e') lab(a, 'van', 'Izađi', touch ? 'drži' : 'drži klik');
+  else lab(a, 'sut', 'Šut');
+  m === 'd' ? lab(b, 'drugi', 'Drugi') : lab(b, 'pas', 'Pas');
   a.classList.toggle('off', m === 'o' || m === 'w');
   drawStick();
 }
@@ -354,6 +367,7 @@ function how() {
   $('how').innerHTML = (
     touch
       ? [
+          ['Boje', 'Bijelo si ti, zeleno znači sad, crveno je opasnost'],
           ['Trči i dodaj', 'Lijevi palac trči, Pas dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Kad krug oko braniča pozeleni, prevari ga i prođi'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
@@ -365,6 +379,7 @@ function how() {
           ],
         ]
       : [
+          ['Boje', 'Bijelo si ti, zeleno znači sad, crveno je opasnost'],
           ['Trči i dodaj', 'WASD ili strelice, E dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Stisni R kad krug oko braniča pozeleni'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
@@ -464,6 +479,7 @@ function quit() {
   });
   $('pa').innerHTML = PS;
   $('gl').classList.remove('on');
+  $('gb').hidden = true;
   $('hud').hidden = $('tu').hidden = $('end').hidden = true;
   $('menu').hidden = false;
   page('main');
@@ -518,16 +534,33 @@ function begin(m) {
   } else {
     $('call').className = '';
     drill();
-    tip(
-      0,
-      kd() === 'sut'
-        ? (touch ? 'Tapni' : 'Klikni') + ' kut gola kad ekran pozeleni'
-        : (touch ? 'Gljivicom' : 'Mišem') + ' vodi ruke tamo gdje ide lopta',
-      5,
-    );
+    tip(0, kd() === 'sut' ? 'Na zeleno ' + (touch ? 'tapni' : 'klikni') + ' kut gola' : 'Ruke na crveni krug', 5);
   }
   drawStick();
 }
+// prijelaz iz izbornika u igru: traka prekrije ekran, pa se ispod nje sve zamijeni
+let starting = 0;
+function start(fn) {
+  if (starting) return;
+  audio();
+  if (calm) return fn();
+  starting = 1;
+  if (touch && !fsEl()) full(true);
+  $('wp2').className = '';
+  void $('wp2').offsetWidth;
+  $('wp2').className = 'on';
+  sweep(400, 1500, 0.4);
+  setTimeout(() => {
+    starting = 0;
+    fn();
+  }, 330);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#menu button, #end button, .cor button')) {
+    audio();
+    thud(420, 0.22, 0.05);
+  }
+});
 const lvUi = () =>
   document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.l === lvl));
 document.querySelectorAll('[data-l]').forEach(
@@ -536,7 +569,7 @@ document.querySelectorAll('[data-l]').forEach(
       b.blur();
       lvl = +b.dataset.l;
       keepS('kontra-tez', lvl);
-      begin('igra');
+      start(() => begin('igra'));
     }),
 );
 const snUi = () => ($('snv').textContent = ['isključene', 'moji golovi', 'svi golovi'][snim]);
@@ -555,12 +588,12 @@ document.querySelectorAll('[data-m]').forEach(
   (b) =>
     (b.onclick = () => {
       b.blur();
-      begin(b.dataset.m);
+      start(() => begin(b.dataset.m));
     }),
 );
 document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => page(b.dataset.p)));
 $('rs').onclick = () => begin();
-$('qt').onclick = quit;
+$('qt').onclick = () => start(quit);
 $('ms').onclick = () => $('mu').click();
 $('ts').onclick = () => {
   if (TU) {
@@ -568,9 +601,9 @@ $('ts').onclick = () => {
     tutNext();
   }
 };
-$('nw').onclick = () => begin(mode);
-$('ag').onclick = () => begin('igra');
-$('mn').onclick = quit;
+$('nw').onclick = () => start(() => begin(mode));
+$('ag').onclick = () => start(() => begin('igra'));
+$('mn').onclick = () => start(quit);
 document.querySelectorAll('.fsb').forEach(
   (b) =>
     (b.onclick = () => {

@@ -28,10 +28,14 @@ function camera(k, rdt = 0) {
     t = V(GX, 1.15, o.z * 0.05 + 0.35 * s * Math.sign(1));
     f = fv(31, 0.31);
   } else if (view === 'gk') {
+    // kamera prati šutera samo napola, pa gol ostane mirna i jasna točka na ekranu
     const g = kp[0],
-      b = -3.6 + (g.R - 0.6) * (g.d > 1 ? 1.9 : 1);
-    p = V(-GX + g.ux * b, 2.95, g.uz * b);
-    t = V(-GX + g.ux * 4, 1.05, g.uz * 4);
+      a = g.th * 0.5,
+      x = Math.cos(a),
+      z = Math.sin(a),
+      b = -4 + (g.d > 1 ? (g.d - 0.6) * 1.9 : 0);
+    p = V(-GX + x * b, 3, z * b);
+    t = V(-GX + x * 4, 1.05, z * 4);
     f = fv(50, 0.6);
   } else {
     cdir = lerp(cdir, dir(poss), 1 - Math.exp(-2.2 * rdt));
@@ -121,9 +125,31 @@ function replay() {
   $('hud').classList.add('rp');
   $('rp').hidden = false;
   $('call').className = '';
+  $('gb').hidden = true;
+  postM[-1].opacity = 1;
   $('rn').textContent = nameOf(q.p) + ', ' + q.kmh + ' km/h';
   wipe();
-  for (const m of [rMe, ...rMt, rC, rPr, rSp, rT, aim, aim.d, ...ZN, covF, covR, catR, catF, legM, cnt, lastR, ...conf])
+  for (const m of [
+    rMe,
+    ...rMt,
+    rC,
+    rPr,
+    rSp,
+    rT,
+    aim,
+    aim.d,
+    ...ZN,
+    covF,
+    covR,
+    catR,
+    catF,
+    legM,
+    mMe,
+    mBy,
+    cnt,
+    lastR,
+    ...conf,
+  ])
     m.visible = false;
   last3 = null;
   shake = 0;

@@ -90,6 +90,46 @@ button:focus-visible {
 #sc i:last-child {
   background: var(--pap);
 }
+/* žuta točka: ta ekipa ima loptu */
+#sc em::before,
+#sc em::after {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffc21a;
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+#sc #e0::before {
+  content: '';
+  margin-right: 7px;
+}
+#sc #e1::after {
+  content: '';
+  margin-left: 7px;
+}
+#sc.b0 #e0::before,
+#sc.b1 #e1::after {
+  transform: none;
+}
+#sc span.up {
+  animation: score 0.9s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes score {
+  0% {
+    background: var(--go);
+    transform: scale(1);
+  }
+  25% {
+    background: var(--go);
+    transform: scale(1.22);
+  }
+  70% {
+    background: var(--go);
+    transform: none;
+  }
+}
 #sc em {
   font-style: normal;
   padding: 0 12px;
@@ -143,41 +183,179 @@ button:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* poruka ispod rezultata: zelena crta = dobro za tebe, crvena = loše */
 #call {
+  --k: var(--pap);
   position: absolute;
-  top: 21%;
+  top: 62px;
   left: 0;
   right: 0;
-  text-align: center;
-  font-weight: 900;
-  font-size: clamp(46px, 9vmax, 104px);
-  line-height: 1;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: 78vw;
   opacity: 0;
-  text-shadow: 0 2px 18px rgba(6, 13, 36, 0.75);
+  font-weight: 900;
+  line-height: 1.1;
 }
 #call small {
-  display: block;
   font-weight: 700;
-  font-size: clamp(20px, 3vmax, 32px);
-  line-height: 1.2;
+}
+#call.pill,
+#call.warn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(6, 13, 36, 0.9);
+  border-left: 7px solid var(--k);
+  border-radius: 6px;
+  padding: 5px 16px 6px 12px;
+  font-size: 27px;
+}
+#call.pill small,
+#call.warn small {
+  font-size: 19px;
+}
+#call.warn {
+  background: #c9141f;
+  border-color: #fff;
+  font-size: 32px;
+}
+#call.big {
+  text-align: center;
+  color: var(--k);
+  font-size: clamp(44px, 8vmax, 92px);
+  line-height: 0.95;
+  text-shadow: 0 3px 20px rgba(6, 13, 36, 0.85);
+}
+#call.big small {
+  display: block;
   color: var(--pap);
+  font-size: clamp(20px, 3vmax, 30px);
+  line-height: 1.25;
+}
+#call.good {
+  --k: var(--go);
+}
+#call.bad {
+  --k: #ff4a55;
 }
 #call.on {
-  animation: pop 1.25s both;
+  animation: pop 1.5s both;
+}
+#call.big.on {
+  animation: slam 1.35s both;
+}
+#call em {
+  flex: none;
+  width: 17px;
+  height: 24px;
+  border-radius: 3px;
+  background: #ffd21a;
+  transform: rotate(8deg);
+}
+#call em.out {
+  width: auto;
+  height: 26px;
+  padding: 0 7px;
+  background: var(--pap);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 18px;
+  line-height: 26px;
+  transform: none;
 }
 @keyframes pop {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.94);
+    transform: translateY(-16px);
   }
-  14%,
-  76% {
+  10%,
+  84% {
     opacity: 1;
     transform: none;
   }
   100% {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-8px);
+  }
+}
+@keyframes slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  11%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+/* gol: traka u boji ekipe koja je zabila */
+#gb {
+  position: absolute;
+  left: 0;
+  bottom: 13%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 94vw;
+  padding: 8px 34px 8px max(4vw, 18px);
+  background: var(--bg);
+  color: var(--fg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+  animation: slab 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#gb.us {
+  --bg: var(--red);
+  --fg: #fff;
+}
+#gb.them {
+  --bg: var(--pap);
+  --fg: var(--ink);
+}
+#gb i {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 58px;
+  min-width: 66px;
+  text-align: center;
+  border-radius: 6px;
+  background: var(--fg);
+  color: var(--bg);
+}
+#gb b {
+  font-weight: 900;
+  font-size: clamp(44px, 7vmax, 78px);
+  line-height: 0.9;
+}
+#gb span {
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.15;
+  white-space: pre-line;
+}
+@keyframes slab {
+  from {
+    transform: translateX(-100%);
+  }
+}
+#fl {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+}
+#fl.on {
+  animation: flash 0.45s ease-out;
+}
+@keyframes flash {
+  from {
+    opacity: 0.75;
   }
 }
 #tip {
@@ -191,12 +369,8 @@ button:focus-visible {
   width: max-content;
   max-width: 44vw;
   text-align: center;
-}
-#call.l {
-  text-align: left;
-  left: 4%;
-  top: 24%;
-  font-size: clamp(38px, 6.4vmax, 76px);
+  font-size: 21px;
+  font-weight: 700;
 }
 #tip.up {
   bottom: 10px;
@@ -265,64 +439,100 @@ button:focus-visible {
   border-radius: 50%;
   border: 2px solid var(--line);
   font-weight: 800;
-  font-size: 25px;
+  font-size: 23px;
   line-height: 1;
   color: var(--pap);
   touch-action: none;
   background: var(--glass);
+  transition:
+    transform 0.12s cubic-bezier(0.2, 1.6, 0.4, 1),
+    background-color 0.12s;
+}
+.ab svg {
+  display: block;
+  margin: 0 auto 4px;
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .ab.dn,
 .ab:active {
-  transform: scale(0.93);
+  transform: scale(0.88);
+  filter: brightness(1.35);
+}
+.ab.dn::after,
+.ab:active::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 4px solid var(--pap);
+  animation: ripple 0.35s ease-out both;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
 }
 #sh {
   right: 22px;
-  bottom: 24px;
-  width: 104px;
-  height: 104px;
+  bottom: 22px;
+  width: 108px;
+  height: 108px;
   background: var(--red);
   border-color: rgba(255, 255, 255, 0.7);
 }
+#ps,
+#vk {
+  width: 80px;
+  height: 80px;
+  font-size: 18px;
+}
+#ps svg,
+#vk svg {
+  width: 29px;
+  height: 29px;
+  margin-bottom: 3px;
+}
 #ps {
-  right: 138px;
-  bottom: 20px;
-  width: 78px;
-  height: 78px;
-  font-size: 21px;
+  right: 142px;
+  bottom: 18px;
 }
 #vk {
   right: 36px;
-  bottom: 142px;
-  width: 78px;
-  height: 78px;
-  font-size: 21px;
+  bottom: 144px;
 }
 #vk.off {
   color: #8e9abd;
-}
-#vk.go {
-  background: var(--go);
-  color: var(--ink);
-  border-color: #fff;
+  background: conic-gradient(rgba(6, 13, 36, 0.88) calc(var(--q, 0) * 1turn), rgba(52, 88, 190, 0.8) 0);
 }
 #sh.off {
   background: var(--glass);
   border-color: var(--line);
   color: #aab5d3;
 }
-#sh.go {
+#sh.go,
+#vk.go {
   background: var(--go);
   color: var(--ink);
   border-color: #fff;
+  box-shadow: 0 0 26px rgba(61, 255, 124, 0.65);
 }
 #pw {
   position: absolute;
-  top: 58px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--red);
-  border-radius: 4px;
-  padding: 2px 12px;
+  top: 12px;
+  left: 12px;
+  background: var(--glass);
+  border-left: 6px solid #ffc21a;
+  border-radius: 6px;
+  padding: 0 14px;
+  line-height: 40px;
+  font-weight: 700;
   white-space: nowrap;
 }
 #gl {
@@ -340,7 +550,7 @@ button:focus-visible {
   display: block;
   font-weight: 600;
   font-size: 14px;
-  margin-top: 4px;
+  margin-top: 1px;
 }
 #opt {
   position: absolute;
@@ -362,6 +572,16 @@ button:focus-visible {
   font-weight: 800;
 }
 @media (max-aspect-ratio: 1/1) {
+  #call {
+    top: 118px;
+    max-width: 94vw;
+  }
+  #gb {
+    bottom: 34%;
+  }
+  #pw {
+    top: 64px;
+  }
   #opt {
     top: 64px;
   }
@@ -784,7 +1004,8 @@ h1 {
     bottom: 21%;
   }
 }
-#wp {
+#wp,
+#wp2 {
   position: absolute;
   inset: -5% -30%;
   background: linear-gradient(90deg, var(--red) 0 38%, var(--pap) 38% 44%, #0b3490 44%);
@@ -794,7 +1015,8 @@ h1 {
   font-size: 19vmin;
   transform: translateX(-130%) skewX(-14deg);
 }
-#wp.on {
+#wp.on,
+#wp2.on {
   animation: wipe 0.75s linear both;
 }
 @keyframes wipe {
@@ -923,4 +1145,79 @@ h1 {
   font-weight: 600;
   font-size: 16px;
   color: #c4d1f5;
+}
+/* izbornik: ulazak stranice i odziv na dodir */
+.pg:not([hidden]) > * {
+  animation: pgin 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pg:not([hidden]) > :nth-child(2) {
+  animation-delay: 0.04s;
+}
+.pg:not([hidden]) > :nth-child(n + 3) {
+  animation-delay: 0.08s;
+}
+@keyframes pgin {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+}
+.ls button,
+.tr,
+#ag,
+.sg button {
+  transition:
+    transform 0.12s,
+    background-color 0.12s;
+}
+.ls button:active,
+.tr:active,
+#ag:active {
+  transform: scale(0.97);
+  background: #2f55bd;
+}
+.ls button.go:active,
+#ag:active {
+  background: #ff4a55;
+}
+#end:not([hidden]) #eb > * {
+  animation: pgin 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#end:not([hidden]) #es {
+  animation-delay: 0.15s;
+}
+.rw u {
+  animation: grow 0.7s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.rw u:first-child {
+  transform-origin: right;
+}
+.rw u + u {
+  transform-origin: left;
+}
+#wp2 {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+#gb:not([hidden]) ~ #stk,
+#gb:not([hidden]) ~ #tip,
+#gb:not([hidden]) ~ .ab {
+  visibility: hidden;
+}
+@media (min-width: 760px) {
+  .how {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #p-post {
+    max-width: 620px;
+  }
+  #p-post .ls {
+    grid-template-columns: 1fr 1fr;
+  }
 }

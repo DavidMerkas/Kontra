@@ -37,8 +37,8 @@ const ST = [
   {
     k: 'gol',
     n: 'Obrani šut',
-    m: 'Ti si golman. Gljivicom dovedi ruke na žuti krug. Točno u sredinu: hvataš!',
-    d: 'Ti si golman. Dovedi miš na žuti krug. Točno u sredinu: hvataš!',
+    m: 'Ti si golman. Gljivicom dovedi ruke na crveni krug. Točno u sredinu: hvataš!',
+    d: 'Ti si golman. Dovedi miš na crveni krug. Točno u sredinu: hvataš!',
   },
   {
     k: 'gol',
@@ -166,7 +166,7 @@ function tutEnd() {
   if (t.k === 'gol')
     return DR.r === null
       ? (tutOk(), (DR.e = 0))
-      : tutGo(TU.i, 'Skoro! ' + (touch ? 'Gljivicom dođi' : 'Dođi') + ' na žuti krug čim se pojavi.');
+      : tutGo(TU.i, 'Skoro! ' + (touch ? 'Gljivicom dođi' : 'Dođi') + ' na crveni krug čim se pojavi.');
   if (DR.r === 0 && DR.ty === t.y && DR.q > 0.85) {
     tutOk();
     DR.e = 0;
@@ -358,18 +358,12 @@ function botShot(p, pen) {
         '#f4f7ff',
         p.piv ? 'Pivot s crte' : Math.abs(p.z) > 4 ? 'Šut s krila' : E.zi ? 'Zicer' : 'Šut izvana',
       );
-      $('call').classList.add('l');
     }
   }
-  if (!pen && tips.gk > 1 && !(E.zi && Math.abs(p.z) < 4))
-    tip('leg', (touch ? 'Trzni gljivicu' : 'Trzni mišem') + ' naglo u stranu i golman izbaci nogu', 4);
-  tip(
-    E.zi ? 'iz' : 'gk',
-    E.zi && Math.abs(p.z) < 4
-      ? (touch ? 'Drži Izađi' : 'Drži klik ili razmaknicu') + ' da zatvoriš kut, ali pazi na lob'
-      : (touch ? 'Gljivicom' : 'Mišem') + ' vodi ruke na žuti krug. Pogodi u sredinu i hvataš loptu',
-    4,
-  );
+  if (pen) return;
+  if (E.zi && Math.abs(p.z) < 4) tip('iz', touch ? 'Drži Izađi i zatvori kut' : 'Drži klik i zatvori kut', 3);
+  else if (tips.gk) tip('leg', 'Trzaj u stranu izbaci nogu', 3);
+  else tip('gk', 'Ruke na crveni krug', 3);
 }
 let pv = 'side',
   seenGk = 0,

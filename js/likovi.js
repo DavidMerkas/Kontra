@@ -1000,10 +1000,34 @@ const od = (g, c, o) => {
 };
 const covF = od(new THREE.CircleGeometry(1, 36), 0xffffff, 0.16),
   covR = od(new THREE.RingGeometry(0.9, 1, 40), 0xffffff, 0.85),
-  cnt = od(new THREE.RingGeometry(0.86, 1, 40), 0xffc21a, 1),
+  cnt = od(new THREE.RingGeometry(0.84, 1, 40), 0xff2a3a, 1),
   lastR = od(new THREE.RingGeometry(0.12, 0.2, 30), 0xff2a3a, 1);
-const catR = od(new THREE.RingGeometry(0.84, 1, 30), 0xffffff, 0.6),
+const catR = od(new THREE.RingGeometry(0.8, 1, 30), 0xffffff, 0.45),
   catF = od(new THREE.CircleGeometry(1, 30), 0x3dff7c, 0.85);
+// strelica iznad glave: bijela je tvoj igrač, crvena protivnik s loptom
+const arrow = (c) => {
+  const g = new THREE.Group(),
+    tri = (w, h, y, col, ro) => {
+      const s = new THREE.Shape();
+      s.moveTo(-w, y + h);
+      s.lineTo(w, y + h);
+      s.lineTo(0, y);
+      s.closePath();
+      const m = new THREE.Mesh(
+        new THREE.ShapeGeometry(s),
+        flat(col, { depthTest: false, transparent: true, fog: false }),
+      );
+      m.renderOrder = ro;
+      g.add(m);
+    };
+  tri(0.37, 0.46, -0.1, INK, 10);
+  tri(0.25, 0.3, 0, c, 11);
+  g.visible = false;
+  scene.add(g);
+  return g;
+};
+const mMe = arrow(0xffffff),
+  mBy = arrow(0xff2a3a);
 const legM = od(new THREE.CircleGeometry(1, 30), 0x3dff7c, 0.3);
 const rSp = ring(0.42, 0.42, 0x3dff7c);
 const ballM = new THREE.Mesh(ballG, new THREE.MeshLambertMaterial({ map: ballT }));

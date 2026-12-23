@@ -12,6 +12,8 @@ Rukometna igra za mobitel i računalo: 4 na 4 s golmanima, protiv botova. Trči,
 
 ## Kontrole
 
+Pravilo za boje: **bijelo** si ti, **zeleno** znači sad, **crveno** je opasnost.
+
 | | Mobitel | Računalo |
 | --- | --- | --- |
 | Trčanje | lijeva gljivica | WASD ili strelice |

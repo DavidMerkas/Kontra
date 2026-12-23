@@ -239,12 +239,42 @@ function step(rdt) {
   rMe.visible = side;
   rMe.position.set(ctrl.x, 0.025, ctrl.z);
   const mine = side && B.mode === 'held' && B.by.t === 0 && !B.by.gk;
+  if (ctrl !== wasMe) {
+    wasMe = ctrl;
+    mePop = 1;
+  }
+  mePop = Math.max(0, mePop - rdt * 4);
+  const bobY = calm ? 0 : Math.sin(real * 6) * 0.06,
+    opp = (B.mode === 'held' && B.by.t === 1 && !B.by.gk && side) || !!E ? (E ? E.p : B.by) : null;
+  mMe.visible = side;
+  mMe.position.set(ctrl.x, 2.2 + ctrl.h + bobY, ctrl.z);
+  mMe.scale.setScalar(1 + mePop * 0.9);
+  mBy.visible = !!opp && !(E && E.pen) && (!!E || d2(opp, ctrl) > 1.3);
+  if (opp) mBy.position.set(opp.x, (E ? 2.75 : 2.2) + opp.h + bobY, opp.z);
+  mMe.quaternion.copy(cam.quaternion);
+  mBy.quaternion.copy(cam.quaternion);
+  rMe.scale.setScalar(1 + mePop * 0.8);
+  // okvir gola ispred kamere postane proziran dok braniš
+  {
+    const m = postM[-1],
+      see = view === 'gk' && on;
+    if (m.transparent !== see) {
+      m.transparent = see;
+      m.needsUpdate = true;
+    }
+    m.opacity = see ? 0.34 : 1;
+  }
+  const has = inMatch() && !SO && B.mode === 'held' ? poss : inMatch() ? wasP : -1;
+  if (has !== wasP) {
+    wasP = has;
+    $('sc').classList.toggle('b0', has === 0);
+    $('sc').classList.toggle('b1', has === 1);
+  }
   let i = 0;
   rMt.forEach((m) => (m.visible = false));
   for (const m of field(0))
     if (m !== ctrl && i < 3) {
-      rMt[i].visible = mine;
-      if (mine) rMt[i].material.color.setHex(lane(B.by, m, field(1)) > 0.7 ? 0x3dff7c : 0xff9a2e);
+      rMt[i].visible = mine && lane(B.by, m, field(1)) > 0.7;
       rMt[i].position.set(m.x, 0.022, m.z);
       rMt[i++].scale.setScalar(1 + Math.sin(real * 6) * 0.08);
     }
@@ -253,11 +283,11 @@ function step(rdt) {
       cn = canContact(),
       d = cn ? d2(ctrl, h) : 9,
       ok = cn && d < REACH && clean(ctrl, h);
-    rC.visible = cn && d < 3.2;
+    rC.visible = cn && d < REACH;
     if (rC.visible) {
       rC.position.set(h.x, 0.028, h.z);
-      rC.material.color.setHex(d >= REACH ? 0x8fd0ff : ok ? 0x3dff7c : 0xff2a3a);
-      rC.material.opacity = d < REACH ? 1 : 0.4;
+      rC.material.color.setHex(ok ? 0x3dff7c : 0xff2a3a);
+      rC.material.opacity = ok ? 1 : 0.7;
       rC.scale.setScalar(ok ? 1.15 : 1);
     }
     if (ok !== wasC) {
@@ -275,12 +305,12 @@ function step(rdt) {
   {
     const o = vkFor(),
       g = vkCd <= 0 && vkOk(o);
-    if (o && o !== NIL && d2(o, B.by) < 3.6 && vkCd <= 0 && !(o.stun > 0)) {
+    if (g) {
       rC.visible = true;
       rC.position.set(o.x, 0.028, o.z);
-      rC.material.color.setHex(g ? 0x3dff7c : 0x8fd0ff);
-      rC.material.opacity = g ? 1 : 0.35;
-      rC.scale.setScalar(g ? 1.1 : 0.95);
+      rC.material.color.setHex(0x3dff7c);
+      rC.material.opacity = 1;
+      rC.scale.setScalar(1.1);
     }
     if (g !== wasV) {
       wasV = g;
@@ -291,11 +321,13 @@ function step(rdt) {
       wasD = c;
       $('vk').classList.toggle('off', c);
     }
+    if (c) $('vk').style.setProperty('--q', cl(vkCd / vkM, 0, 1).toFixed(2));
   }
   const f = B.f,
     mk = f && f.s < 0 && f.u > 0.13 && f.u < f.uk;
   aim.visible = !!S || !!mk;
   aim.d.visible = !!S;
+  aim.g.material.color.setHex(0x3dff7c);
   if (S) {
     const r = Math.max(0.15, spread(S.q) + (S.sway + S.pr) * 0.5 + 0.1);
     aim.position.set(GX - 0.05, S.aim ? S.y : 1.05, S.aim ? S.z : 0);
@@ -387,7 +419,7 @@ function step(rdt) {
     // gdje stati u obrani: točka između igrača s loptom i gola
     const h = B.by,
       cn = canContact() && !h.gk;
-    rSp.visible = cn;
+    rSp.visible = cn && d2(ctrl, h) < 6;
     if (cn) {
       const gx = -GX - h.x,
         gz = -h.z,
@@ -396,14 +428,18 @@ function step(rdt) {
         z = h.z + (gz / n) * 0.95,
         ok = Math.hypot(ctrl.x - x, ctrl.z - z) < 0.7;
       rSp.position.set(x, 0.024, z);
-      rSp.material.color.setHex(ok ? 0x3dff7c : 0xffffff);
-      rSp.material.opacity = ok ? 0.55 : 0.3 + Math.sin(real * 7) * 0.12;
+      rSp.material.color.setHex(0xffffff);
+      rSp.material.opacity = ok ? 0.12 : 0.34 + Math.sin(real * 7) * 0.12;
     }
   }
   if (mk) {
     aim.position.copy(f.k);
     aim.scale.setScalar(0.2 + (f.uk - f.u) * 0.5);
-    aim.r.material.color.setHex(0xffc21a);
+    const k = kp[0],
+      hit = Math.hypot(f.kz - k.x, f.k.y - k.y) < 0.33 + (k.d - 0.6) * 0.2;
+    aim.r.material.color.setHex(hit ? 0x3dff7c : 0xff2a3a);
+    aim.g.material.color.setHex(hit ? 0x3dff7c : 0xff2a3a);
+    aim.g.visible = true;
   }
   if (B.mode === 'shot') {
     for (let i = tr.length - 1; i > 0; i--) tr[i].position.copy(tr[i - 1].position);
