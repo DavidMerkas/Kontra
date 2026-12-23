@@ -23,6 +23,7 @@ const FILES = [
   'js/lopta.js',
   'js/kamera.js',
   'js/korak.js',
+  'js/verzija.js',
   'js/kontrole.js',
   'fonts/sofia-sans-condensed-latin-600-normal.woff2',
   'fonts/sofia-sans-condensed-latin-700-normal.woff2',

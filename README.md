@@ -50,6 +50,7 @@ Otvori `index.html` u pregledniku. Nema instalacije ni builda.
 | `js/kamera.js` | kamera i usporena snimka |
 | `js/korak.js` | glavna petlja |
 | `js/kontrole.js` | dodir, tipkovnica, izbornik |
+| `js/verzija.js` | broj verzije i popis novosti |
 | `js/zvuk.js` | zvukovi iz koda |
 | `js/aplikacija.js`, `sw.js` | početni zaslon i rad bez interneta |
 
