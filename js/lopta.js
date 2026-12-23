@@ -271,34 +271,17 @@ function ball(dt) {
     } else if (!S && !E && !dead && !PEN && !(stopT > 0) && !(FT && FT.wait)) {
       safe -= dt;
       const o = near(field(1 - p.t), p);
-      const fr = front(o, p),
-        db = drib(p);
+      const db = drib(p);
       if (p.t === 0 && mode === 'igra') {
         tackle(o, p, dt);
         if (B.mode !== 'held' || B.by !== p || stopT > 0) return;
       }
       if (safe <= 0 && d2(o, p) < 1.02 && !(o.stun > 0)) {
-        if (p.t) {
-          if (fr) press += dt / 1.5;
-          if (press >= 1) steal(o, p);
-        } else if (!db && p.piv) {
-          press += dt / (1.15 * LV().pr);
-          if (press >= 1) Math.random() < 0.4 ? foul(o, p) : steal(o, p);
-        } else if (!db) {
-          // stojiš s loptom u ruci: branič te uhvati i zaustavi prekršajem
-          press += dt / (1.7 * LV().pr);
+        if (p.t)
+          press = Math.min(0.9, press + dt / 1.5); // bot osjeti pritisak pa brže traži pas
+        else {
+          press += dt / ((p.piv ? 1.3 : db ? 1.5 : 1.7) * LV().pr);
           if (press >= 1) foul(o, p);
-        } else {
-          const was = press;
-          press += dt / ((fr ? 1.05 : 1.5) * LV().pr);
-          if (press >= 1) {
-            // s leđa je uvijek faul, a sprijeda branič ponekad pogriješi
-            if (!fr || (was < 1 && Math.random() < 0.38)) foul(o, p);
-            else {
-              press = 1;
-              if (lowAt(p.dt)) steal(o, p);
-            }
-          }
         }
       } else press = Math.max(0, press - dt * 1.4);
       // pravilo tri sekunde: stojiš s loptom u ruci
@@ -325,14 +308,24 @@ function ball(dt) {
     );
     if (k > 0.15 && k < 0.95)
       for (const o of field(1 - b.t))
-        if (!B.seen.has(o) && !(o.stun > 0) && Math.hypot(o.x - B.p.x, o.z - B.p.z) < 0.6 && B.p.y < 2) {
+        if (
+          !B.seen.has(o) &&
+          !(o.stun > 0) &&
+          Math.hypot(o.x - B.p.x, o.z - B.p.z) < (o.cut > 0 ? CUTR : 0.6) &&
+          B.p.y < 2.1
+        ) {
           B.seen.add(o);
           if (o === ctrl || Math.random() < (b.piv && o.t ? LV().ip : 0.55)) {
             add(o, 'st');
+            o.cut = 0;
             give(o);
             if (o.t === 0) {
-              shout('Presjekao!');
+              shout('Presjekao!', '#3dff7c');
               cheer = 0.8;
+              thud(300, 0.4, 0.4);
+              stopF = calm ? 0 : 0.07;
+              buzz([15, 15, 40]);
+              burst(B.p.x, 1.1, B.p.z, 8);
             } else shout('Presječeno!', '#a9b8e0');
             return;
           }

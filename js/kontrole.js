@@ -25,7 +25,7 @@ function ui(can) {
       TU && kd() === 'polje'
         ? !touch || TU.done
           ? ''
-          : { run: '', pass: 'p', kont: 'D', vark: 'V' }[ST[TU.i].f]
+          : { run: '', pass: 'p', kont: 'D', pres: 'D', vark: 'V' }[ST[TU.i].f]
         : canOut()
           ? 'e'
           : FT && FT.wait
@@ -392,7 +392,9 @@ function how() {
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
           ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
-          ['Obrana', 'Priđi sprijeda i stisni Kontakt kad krug pozeleni. S leđa je faul'],
+          ['Obrana', 'Kontakt je faul i samo prekine napad. Sprijeda je bez kazne, s leđa je karton'],
+          ['Uzmi loptu', 'Presijeci dodavanje: stani na put i stisni Kontakt dok lopta leti'],
+          ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
           [
             'Golman',
             'Gljivica vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Izađi zatvara kut',
@@ -408,7 +410,9 @@ function how() {
             'Zaustave te',
             'Akciju biraš klikom ili tipkama 1, 2 i 3. Dodaj kad suigrač digne ruku, razmaknica kreće odmah',
           ],
-          ['Obrana', 'Priđi sprijeda i klikni kad krug pozeleni. S leđa je faul. Q mijenja igrača'],
+          ['Obrana', 'Klik uz napadača je faul i samo prekine napad. S leđa je karton. Q mijenja igrača'],
+          ['Uzmi loptu', 'Presijeci dodavanje: stani na put i klikni dok lopta leti'],
+          ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
           [
             'Golman',
             'Miš vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Drži klik da istrčiš van',
@@ -546,7 +550,7 @@ function begin(m) {
   score = [0, 0];
   all.forEach((p) => {
     p.off = false;
-    p.out = p.cards = 0;
+    p.out = p.cards = p.nf = 0;
     p.c.g.visible = p.c.sh.visible = true;
   });
   hudUi();
@@ -780,6 +784,8 @@ window.kontra = {
   foul,
   clean,
   front,
+  PV,
+  cutAt,
   penalty,
   quick,
   get PEN() {

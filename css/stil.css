@@ -536,6 +536,67 @@ button:focus-visible {
   font-weight: 700;
   white-space: nowrap;
 }
+#pv {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--glass);
+  border-radius: 6px;
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#pv[hidden] {
+  display: none;
+}
+#pv b {
+  margin-right: 3px;
+}
+#pv i {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #f4f7ff;
+  border-radius: 50%;
+}
+#pv i.f {
+  background: #f4f7ff;
+}
+#pv u {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+}
+#pv s {
+  display: block;
+  height: 100%;
+  background: #f4f7ff;
+  transform-origin: 0 50%;
+}
+#pv.on i {
+  display: none;
+}
+#pv.on u {
+  display: block;
+}
+#pv.on span {
+  min-width: 12px;
+  font-size: 26px;
+  text-align: right;
+}
+#pv.me {
+  background: var(--red);
+}
+#pv:not([hidden]) ~ #pw {
+  top: 60px;
+}
 #gl {
   position: absolute;
   inset: 0;
@@ -580,8 +641,14 @@ button:focus-visible {
   #gb {
     bottom: 34%;
   }
-  #pw {
+  #pw,
+  #pv {
     top: 64px;
+  }
+  #pv:not([hidden]) ~ #pw {
+    top: 64px;
+    left: auto;
+    right: 12px;
   }
   #opt {
     top: 64px;

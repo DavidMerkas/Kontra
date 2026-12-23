@@ -121,7 +121,7 @@ function tackle(o, p, dt) {
       press = 0;
       return;
     }
-    clean(q, p) && Math.random() < 0.4 ? steal(q, p) : foul(q, p);
+    foul(q, p);
     return;
   }
   if (
@@ -139,73 +139,65 @@ function tackle(o, p, dt) {
 }
 
 /* ---------- kontakt i prekršaji ---------- */
-// Kontakt bez sreće: čisto je samo sprijeda (između igrača i svog gola) i dok je lopta pri podu.
-const REACH = 2.1,
+// Loptu nitko ne može uzeti iz ruke: kontakt je uvijek faul i samo prekine napad, a s leđa je i karton.
+// Lopta se osvaja presijecanjem dodavanja. Isti gumb, kad je napadač predaleko, izbaci braniča na put lopte.
+const REACH = 1.85,
+  CUTR = 0.95, // doseg ruku dok presijecaš
+  HZ = [2.1, 1.6],
   front = (o, h) => {
     const g = -dir(o.t) * GX;
     return Math.abs(o.x - g) < Math.abs(h.x - g) + 0.15;
   },
-  lowAt = (t) => Math.abs((((t % 1) + 1) % 1) - 0.5) > 0.268,
   drib = (h) => (h.db || 0) > 0.5,
-  HZ = [2.1, 1.6];
-const clean = (o, h, g = 0) =>
-  front(o, h) && drib(h) && (lowAt(h.dt) || (g > 0 && (lowAt(h.dt - g * HZ[h.t]) || lowAt(h.dt + g * HZ[h.t]))));
-const canContact = () =>
-  poss === 1 &&
-  B.mode === 'held' &&
-  !B.by.gk &&
-  !S &&
-  !E &&
-  !PEN &&
-  !SO &&
-  !(dead > 0) &&
-  !(stopT > 0) &&
-  !(FT && FT.wait) &&
-  view === 'side';
-function badContact(p, h) {
-  if (TU)
-    tutUi(
-      front(p, h)
-        ? 'Krug je bio crven. Čekaj da lopta krene prema podu i krug pozeleni.'
-        : 'Bio si iza njega, to je faul. Dođi mu sprijeda.',
-    );
-  else foul(p, h);
+  clean = (o, h) => !behind(o, h);
+const canDef = () =>
+    poss === 1 &&
+    !S &&
+    !E &&
+    !PEN &&
+    !SO &&
+    !(dead > 0) &&
+    !(stopT > 0) &&
+    !(FT && (FT.wait || FT.tm < 0.7)) &&
+    view === 'side',
+  canContact = () => canDef() && B.mode === 'held' && !B.by.gk;
+// najbliža točka na preostalom putu dodavanja, ako je branič stigne presjeći
+function cutAt(p) {
+  if (B.mode !== 'pass' || B.to.t === p.t) return null;
+  const x = B.to.x - B.p.x,
+    z = B.to.z - B.p.z,
+    k = cl(((p.x - B.p.x) * x + (p.z - B.p.z) * z) / (x * x + z * z || 1), 0, 0.92),
+    q = { x: B.p.x + x * k, z: B.p.z + z * k };
+  return d2(q, p) < 1.6 ? q : null;
 }
 function contact() {
-  const h = B.by,
-    p = ctrl;
-  if (duelCd > 0 || !canContact() || p.stun > 0) return;
+  const p = ctrl;
+  if (duelCd > 0 || !canDef() || p.stun > 0) return;
   duelCd = 0.7;
-  const d = d2(p, h);
   sweep(500, 1200, 0.14);
-  p.vx += ((h.x - p.x) / (d || 1)) * 6;
-  p.vz += ((h.z - p.z) / (d || 1)) * 6;
-  if (d > REACH) {
-    p.stun = 0.22;
+  const h = B.mode === 'held' && !B.by.gk ? B.by : null,
+    near_ = h && d2(p, h) <= REACH,
+    q = near_ ? h : cutAt(p) || h || B.p,
+    d = d2(p, q) || 1;
+  p.vx += ((q.x - p.x) / d) * (near_ ? 6 : 9);
+  p.vz += ((q.z - p.z) / d) * (near_ ? 6 : 9);
+  if (!near_) {
+    p.cut = 0.42; // promašaj te na trenutak ostavi na mjestu
     return;
   }
-  if (clean(p, h, LV().ct)) return steal(p, h);
-  if (front(p, h) && drib(h)) {
-    duelQ = 0.18;
-    return;
-  }
-  badContact(p, h);
+  if (!TU) return foul(p, h);
+  if (ST[TU.i].f !== 'kont') return;
+  if (behind(p, h)) return tutUi('Bio si iza njega, za to ide karton. Dođi mu sprijeda.');
+  thud(110, 0.6, 0.4);
+  p.vx = p.vz = h.vx = h.vz = 0;
+  tutOk();
 }
-function contactQ(rdt) {
-  if (duelQ <= 0) return;
-  duelQ -= rdt;
-  const h = B.by;
-  if (!canContact() || h.t === 0 || d2(ctrl, h) > REACH + 0.35) {
-    duelQ = 0;
-    return;
-  }
-  if (clean(ctrl, h)) {
-    duelQ = 0;
-    steal(ctrl, h);
-  } else if (duelQ <= 0 || !front(ctrl, h)) {
-    duelQ = 0;
-    badContact(ctrl, h);
-  }
+function cutStep(rdt) {
+  for (const p of field(0))
+    if (p.cut > 0) {
+      p.cut -= rdt;
+      if (p.cut <= 0) p.stun = Math.max(p.stun || 0, 0.35);
+    }
 }
 // Tko je kriv i koliko: sprijeda i sa strane je slobodno bacanje, s leđa i karton.
 // Sedmerac je samo kad prekršaj sruši čist zicer: blizu gola, a ispred nema više nijednog braniča.
@@ -235,7 +227,9 @@ function foul(o, v, air) {
   v.h = 0;
   if (!calm) shake = 0.1;
   let card = '';
-  if (hard) {
+  // uporno fauliranje istog igrača također se kazni
+  const often = mode === 'igra' && !hard && (o.nf = (o.nf || 0) + 1) % 4 === 0;
+  if (hard || often) {
     o.cards++;
     if (o.cards > 1 && !squad(o.t).some((p) => p.out > 0)) {
       o.cards = 0;
@@ -246,10 +240,12 @@ function foul(o, v, air) {
     } else if (o.cards === 1) card = 'žuti karton';
   }
   if (M && !SO) M.fo[o.t]++;
+  o.cut = 0;
+  const pas = !pen && pasFoul(v.t);
   shout(
-    pen ? 'Sedmerac!' : 'Faul!',
-    v.t === 0 ? '#f4f7ff' : '#a9b8e0',
-    nameOf(o) + (pen ? '' : v.t ? ', lopta gostima' : ', tvoja lopta'),
+    pen ? 'Sedmerac!' : pas ? 'Pasiv!' : 'Faul!',
+    (v.t === 0) !== pas ? '#f4f7ff' : '#a9b8e0',
+    pas ? pasSub() : nameOf(o) + (pen ? '' : v.t ? ', lopta gostima' : ', tvoja lopta'),
     card === 'isključenje' ? 2 : card ? 1 : 0,
   );
   stopT = pen ? 1.3 : 0.95;

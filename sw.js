@@ -17,6 +17,7 @@ const FILES = [
   'js/potezi.js',
   'js/botovi.js',
   'js/akcije.js',
+  'js/pasiv.js',
   'js/sut.js',
   'js/utakmica.js',
   'js/tutorial.js',

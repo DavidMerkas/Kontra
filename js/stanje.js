@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ct tolerancija kontakta, ca/as hvatanje i pomoć gljivici, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -13,7 +13,6 @@ const DF = [
       gr: -0.04,
       rs: 0.86,
       pr: 1.4,
-      ct: 0.11,
       ca: 0.18,
       as: 0.38,
       rd: 0.6,
@@ -32,7 +31,6 @@ const DF = [
       gr: 0.045,
       rs: 1.18,
       pr: 0.92,
-      ct: 0.07,
       ca: 0.15,
       as: 0.28,
       rd: 1.1,
@@ -51,7 +49,6 @@ const DF = [
       gr: 0.13,
       rs: 1.6,
       pr: 0.65,
-      ct: 0.04,
       ca: 0.12,
       as: 0.1,
       rd: 1.8,
@@ -71,7 +68,6 @@ const DF = [
     gr: 0,
     rs: 1,
     pr: 1,
-    ct: 0.07,
     ca: 0.15,
     as: 0.28,
     rd: 1,
@@ -124,7 +120,6 @@ let on = false,
   TU = null,
   stopF = 0,
   last3 = null,
-  duelQ = 0,
   tips = {},
   PEN = null,
   stopT = 0,
@@ -159,6 +154,7 @@ function give(p, s = 0.7) {
   if (poss !== p.t) {
     poss = p.t;
     possT = 0;
+    pasReset();
   }
   p.think = rnd(0.5, 1);
   if (p.t === 0 && !p.gk) ctrl = p;
@@ -168,7 +164,7 @@ function kick(t) {
   rN = 0;
   RQ = null;
   vkCd = 0;
-  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = 0));
+  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = 0));
   GRB = FT = CEL = null;
   $('ak').hidden = true;
   all.forEach((p) => {
@@ -192,12 +188,17 @@ function kick(t) {
   view = 'side';
   hold = 0;
   poss = 1 - t;
+  pasReset();
   give(near(field(t), { x: -dir(t), z: 0 }), 1.2);
   ctrl = near(field(0), B.by);
   whistle();
   camera(1);
   if (t === 0) tip('go', touch ? 'Zeleni krug: čist pas' : 'WASD trči, E dodaje');
-  else tip('def', touch ? 'Priđi sprijeda, Kontakt na zeleno' : 'Priđi sprijeda, klikni na zeleno');
+  else
+    tip(
+      'def',
+      touch ? 'Kontakt prekine napad, loptu uzimaš presijecanjem' : 'Klik prekine napad, loptu uzimaš presijecanjem',
+    );
 }
 function tip(k, s, sec = 3) {
   if (mode === 'tut') return;

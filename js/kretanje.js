@@ -72,20 +72,3 @@ function pass(a, b) {
   thud(180, 0.25, 0.2);
   if (b.t === 0 && !b.gk) ctrl = b;
 }
-function steal(p, q) {
-  thud(120, 0.5, 0.4);
-  if (p.t === 0) {
-    thud(300, 0.4, 0.4);
-    stopF = calm ? 0 : 0.09;
-    buzz([15, 15, 40]);
-    burst(q.x, 1, q.z, 10);
-    if (!calm) shake = 0.08;
-  }
-  q.stun = 0.75;
-  add(p, 'st');
-  give(p, 0.9);
-  if (p.t === 0) {
-    shout('Ukrao!');
-    cheer = 0.7;
-  } else shout('Izgubljena!', '#a9b8e0');
-}

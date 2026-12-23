@@ -35,7 +35,7 @@ function step(rdt) {
     possT += dt;
     duelCd -= rdt;
     vkCd -= rdt;
-    contactQ(rdt);
+    cutStep(rdt);
     for (const p of [...squad(0), ...squad(1)])
       if (p.out > 0) {
         p.out -= dt;
@@ -97,6 +97,7 @@ function step(rdt) {
     } else {
       const h = B.mode === 'held' ? B.by : null;
       ftStep(dt);
+      pasStep(dt);
       if (S) shotStep(dt);
       else if (E) botShotStep(dt);
       if (B.mode === 'free') {
@@ -197,6 +198,7 @@ function step(rdt) {
       if (w.fake) o.arm = w.t < 0.3 ? Math.min(1.5, w.t / 0.17) : 1;
       o.run = null;
     }
+    if (p.cut > 0) o.up = 1;
     if (p.rel > 0) {
       o.arm = Math.min(3, 1.9 + (0.5 - p.rel) * 7);
       o.air = p.h > 0.05 ? 1 : 0;
@@ -314,7 +316,8 @@ function step(rdt) {
     const h = B.by,
       cn = canContact(),
       d = cn ? d2(ctrl, h) : 9,
-      ok = cn && d < REACH && clean(ctrl, h);
+      ok = cn && d < REACH && clean(ctrl, h),
+      cut = !cn && canDef() && !!cutAt(ctrl);
     rC.visible = cn && d < REACH;
     if (rC.visible) {
       rC.position.set(h.x, 0.028, h.z);
@@ -322,9 +325,9 @@ function step(rdt) {
       rC.material.opacity = ok ? 1 : 0.7;
       rC.scale.setScalar(ok ? 1.15 : 1);
     }
-    if (ok !== wasC) {
-      wasC = ok;
-      $('sh').classList.toggle('go', ok);
+    if ((ok || cut) !== wasC) {
+      wasC = ok || cut;
+      $('sh').classList.toggle('go', wasC);
     }
   }
   rPr.visible = side && press > 0.05 && B.mode === 'held' && !B.by.t;
@@ -355,6 +358,7 @@ function step(rdt) {
     }
     if (c) $('vk').style.setProperty('--q', cl(vkCd / vkM, 0, 1).toFixed(2));
   }
+  pasUi();
   const po = !!playOpen();
   if (po !== wasPO) {
     wasPO = po;

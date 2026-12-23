@@ -130,7 +130,7 @@ function finish() {
       )
       .join('') +
     '</div>';
-  // igrač utakmice: golovi, asistencije, ukradene lopte i obrane, uz malu prednost pobjedniku
+  // igrač utakmice: golovi, asistencije, osvojene lopte i obrane, uz malu prednost pobjedniku
   const val = (x, i) => x.g * 2 + x.a + x.st * 0.4 + x.sv * (i % 5 === 4 ? 0.95 : 0) + (i < 5 === w ? 1.5 : 0),
     bi = M.P.reduce((b, x, i) => (val(x, i) > val(M.P[b], b) ? i : b), w ? 0 : 5),
     bp = all[bi],
@@ -144,7 +144,7 @@ function finish() {
     x.sv && n2(x.sv, 'obrana', 'obrane', 'obrana'),
     x.g && n2(x.g, 'gol', 'gola', 'golova'),
     x.a && n2(x.a, 'asistencija', 'asistencije', 'asistencija'),
-    x.st && n2(x.st, 'ukradena lopta', 'ukradene lopte', 'ukradenih lopti'),
+    x.st && n2(x.st, 'osvojena lopta', 'osvojene lopte', 'osvojenih lopti'),
   ]
     .filter(Boolean)
     .slice(0, 3)

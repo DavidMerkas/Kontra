@@ -140,7 +140,7 @@ function botPiv(p, dt) {
   p.think -= dt;
   if (p.think <= 0) {
     p.think = LV().th;
-    if (close && (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2)) return botShot(p);
+    if (close && (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2 || PV.on)) return botShot(p);
     const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.7);
     if (ms.length) pass(p, pick(ms));
   }
@@ -157,11 +157,18 @@ function botBall(p, dt) {
     z = wing ? p.lane * 6.05 : p.lane * 3.3 + Math.sin(possT * 1.8 + p.lane) * 1.5;
   if (!wing && od < 1.5) z += (p.z > o.z ? 1 : -1) * 1.6;
   run(p, x, z, 4 * LV().sp, dt);
+  // pasiv: traži šut, a kad vrijeme istječe puca i izvana
+  if (PV.on && (PV.left < 1.5 ? gd < 11 : PV.left <= 3 && gd < 8.8)) return botShot(p);
   p.think -= dt;
   if (p.think <= 0) {
     p.think = LV().th;
     const open = lane(p, { x: s * GX, z: 0 }, field(0)) > 0.55;
-    if (gd < 8.6 && possT > 2.6 && (!wing || gd < 6.9) && (open ? Math.random() < (wing ? 0.6 : LV().q) : possT > 7)) {
+    if (
+      gd < 8.6 &&
+      (possT > 2.6 || PV.on) &&
+      (!wing || gd < 6.9) &&
+      (open ? Math.random() < (wing ? 0.6 : LV().q) : possT > 7)
+    ) {
       botShot(p);
       return;
     }

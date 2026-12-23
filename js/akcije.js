@@ -40,7 +40,7 @@ function setUp(v) {
   while (zoneD(s * GX + (dx / d) * r, cl((v.z / d) * r, -4.2, 4.2), s) < ZR + 2.65 && r < 12) r += 0.1;
   give(v, 9);
   FT = { t: v.t, v, wait: true, tm: 0, k: undefined, x: s * GX + (dx / d) * r, z: cl((v.z / d) * r, -4.2, 4.2) };
-  if (v.t) FT.k = pick(['kriz', 'blok', 'krilo', null]);
+  if (v.t) FT.k = PV.on && PV.left < 3.5 ? null : pick(['kriz', 'blok', 'krilo', null]);
   // zid: dvojica zatvore put lopte prema golu, ostali pokriju strane. Poredaju se kako već stoje, da se nitko ne križa.
   const def = field(1 - v.t).sort((a, b) => a.z - b.z),
     c = cl(FT.z * 0.62, -2, 2),
@@ -74,7 +74,7 @@ function setStep(dt, rdt) {
   // dok obrana nije na mjestu, nitko ne može krenuti
   const ready = ok || f.tm > 3;
   if (!f.t) $('sh').classList.toggle('off', !ready);
-  if (f.t ? ready && f.tm > 1.3 : ready && (f.k !== undefined || f.tm > SETT)) play();
+  if (f.t ? ready && f.tm > 1 : ready && (f.k !== undefined || f.tm > SETT)) play();
 }
 function choose(k) {
   if (!FT || !FT.wait || FT.t) return;
@@ -93,6 +93,7 @@ function play() {
   f.tm = 0;
   $('ak').hidden = true;
   give(v, 0.7);
+  if (v.t && PV.on) v.think = 0.15;
   possT = 1.4;
   whistle(0.2);
   f.r = null;

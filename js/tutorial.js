@@ -50,9 +50,16 @@ const ST = [
   {
     k: 'polje',
     f: 'kont',
-    n: 'Ukradi loptu',
-    m: 'Priđi mu sprijeda. Kad lopta ide prema podu i krug pozeleni, stisni Kontakt.',
-    d: 'Priđi mu sprijeda. Kad lopta ide prema podu i krug pozeleni, klikni.',
+    n: 'Zaustavi napad',
+    m: 'Priđi mu sprijeda i stisni Kontakt kad krug pozeleni. To je faul, ali prekine napad.',
+    d: 'Priđi mu sprijeda i klikni kad krug pozeleni. To je faul, ali prekine napad.',
+  },
+  {
+    k: 'polje',
+    f: 'pres',
+    n: 'Uzmi loptu',
+    m: 'Loptu uzimaš samo u zraku. Stani između njih, a kad lopta poleti i gumb pozeleni, stisni Kontakt.',
+    d: 'Loptu uzimaš samo u zraku. Stani između njih i klikni kad lopta poleti.',
   },
   {
     k: 'polje',
@@ -97,22 +104,30 @@ function tutGo(i, h) {
     p.vx = p.vz = p.h = p.stun = p.rel = 0;
   });
   const me = A[1],
-    o = t.f === 'pass' ? A[2] : t.f === 'kont' || t.f === 'vark' ? Bt[1] : null;
+    def = t.f === 'kont' || t.f === 'pres',
+    o = t.f === 'pass' ? A[2] : def || t.f === 'vark' ? Bt[1] : null,
+    o2 = t.f === 'pres' ? Bt[2] : null;
   [...squad(0), ...squad(1)].forEach((p) => {
-    p.off = p !== me && p !== o;
+    p.off = p !== me && p !== o && p !== o2;
     p.c.g.visible = p.c.sh.visible = !p.off;
   });
-  me.x = t.f === 'kont' ? -6 : 0;
-  me.z = t.f === 'kont' ? 1.5 : 0;
+  me.x = def ? -6 : 0;
+  me.z = def ? 1.5 : 0;
+  me.cut = 0;
   if (o) {
     o.x = t.f === 'kont' ? -1.5 : t.f === 'vark' ? 5 : 4;
     o.z = t.f === 'kont' ? -0.5 : t.f === 'vark' ? 0 : 2.6;
     o.vt = 0;
   }
+  if (o2) {
+    o.x = o2.x = -2.4;
+    o.z = -3.2;
+    o2.z = 3.2;
+  }
   vkCd = 0;
   me.vk = me.bo = 0;
-  give(t.f === 'kont' ? o : me, 99);
-  poss = t.f === 'kont' ? 1 : 0;
+  give(def ? o : me, 99);
+  poss = def ? 1 : 0;
   ctrl = me;
   cdir = dir(poss);
   drawStick();
@@ -134,14 +149,19 @@ function tutField(dt) {
     const o = Bt[1];
     if (TU.done) go(o, 0, 0, 0, dt);
     else run(o, Math.max(me.x + 0.85, 1), me.z, 1.5, dt);
+  } else if (t.f === 'pres') {
+    go(me, inp.x, inp.z, 4.9, dt);
+    const o = Bt[1],
+      o2 = Bt[2];
+    for (const p of [o, o2]) go(p, 0, 0, 0, dt);
+    if (TU.done || B.mode !== 'held') return;
+    if (B.by === me) return tutOk();
+    if (B.t > 1.3) pass(B.by, B.by === o ? o2 : o);
   } else {
     go(me, inp.x, inp.z, 4.9, dt);
     const o = Bt[1];
-    if (B.by === o) run(o, -1.5 + Math.sin(TU.t * 0.6) * 1.5, Math.sin(TU.t * 0.9) * 2.5, 1.9, dt);
-    else {
-      go(o, 0, 0, 0, dt);
-      tutOk();
-    }
+    if (B.by === o && !TU.done) run(o, -1.5 + Math.sin(TU.t * 0.6) * 1.5, Math.sin(TU.t * 0.9) * 2.5, 1.9, dt);
+    else go(o, 0, 0, 0, dt);
   }
 }
 function tutOk() {
