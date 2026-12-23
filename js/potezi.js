@@ -267,8 +267,13 @@ function foul(o, v, air) {
   after = () => {
     GRB = null;
     if (near_) return setUp(v);
-    give(v, 1.5);
-    possT = Math.min(possT, 1);
+    // daleko od gola: protivnici se samo odmaknu i igra ide dalje
+    stopT = 0.65;
+    AUT = { p: v, x: v.x, z: v.z };
+    after = () => {
+      give(v, 1.4);
+      possT = Math.min(possT, 1);
+    };
   };
 }
 function penalty(v) {

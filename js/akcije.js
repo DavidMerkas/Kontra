@@ -7,6 +7,7 @@ let GRB = null,
 const SETT = 3.8, // koliko najduže čekamo izbor akcije
   PLAYT = 3.4; // koliko traje dogovoreno kretanje
 function grab(o, v) {
+  FT = null; // novi prekršaj prekida staru akciju
   GRB = { o, v, t: 0 };
   const d = d2(o, v) || 1;
   // branič stane uz napadača, sa strane na kojoj je već bio
@@ -33,17 +34,18 @@ const lineX = (z) => Math.sqrt((ZR + 0.55) ** 2 - Math.max(0, Math.abs(z) - 1.5)
 function setUp(v) {
   const s = dir(v.t),
     dx = v.x - s * GX,
-    d = Math.hypot(dx, v.z) || 1,
-    r = cl(d, 7.3, 8.6);
+    d = Math.hypot(dx, v.z) || 1;
+  // slobodno bacanje se izvodi iza isprekidane crte, koliko god blizu gola bio prekršaj
+  let r = Math.min(d, 9);
+  while (zoneD(s * GX + (dx / d) * r, cl((v.z / d) * r, -4.2, 4.2), s) < ZR + 2.65 && r < 12) r += 0.1;
   give(v, 9);
   FT = { t: v.t, v, wait: true, tm: 0, k: undefined, x: s * GX + (dx / d) * r, z: cl((v.z / d) * r, -4.2, 4.2) };
   if (v.t) FT.k = pick(['kriz', 'blok', 'krilo', null]);
-  const spots = [-3.9, -1.3, 1.3, 3.9],
-    def = field(1 - v.t).sort((a, b) => a.z - b.z);
-  // zid: braniči se poredaju po crti onim redom kojim već stoje, da se nitko ne križa
-  def.forEach(
-    (p, i) => (p.hm = def.length === 4 ? spots[i] : lerp(-3.4, 3.4, def.length > 1 ? i / (def.length - 1) : 0.5)),
-  );
+  // zid: dvojica zatvore put lopte prema golu, ostali pokriju strane. Poredaju se kako već stoje, da se nitko ne križa.
+  const def = field(1 - v.t).sort((a, b) => a.z - b.z),
+    c = cl(FT.z * 0.62, -2, 2),
+    spots = [[0], [-0.5, 0.5], [-1.1, 0, 1.1], [-3, -0.55, 0.55, 3]][Math.max(0, def.length - 1)];
+  def.forEach((p, i) => (p.hm = cl(c + spots[i], -5, 5)));
   if (v.t) ctrl = near(def, v);
   press = 0;
   drawStick();
@@ -64,13 +66,15 @@ function setStep(dt, rdt) {
   for (const p of [...field(0), ...field(1)]) {
     const [x, z] = home(p),
       d = Math.hypot(p.x - x, p.z - z);
-    run(p, x, z, p === f.v ? 4.6 : Math.max(5.6, d * 1.7), dt);
-    if (d > (p === f.v ? 0.35 : 0.9)) ok = false;
+    run(p, x, z, p === f.v ? Math.max(4.6, d * 2) : Math.max(6, d * 2), dt);
+    if (d > (p === f.v ? 0.35 : p.t === f.t ? 1.2 : 0.55)) ok = false;
   }
   const bar = $('at');
   if (!f.t) bar.style.transform = `scaleX(${cl(1 - f.tm / SETT, 0, 1).toFixed(3)})`;
-  const ready = ok || f.tm > 2.4;
-  if (f.t ? ready && f.tm > 1.3 : (f.k !== undefined && ready) || f.free || f.tm > SETT) play();
+  // dok obrana nije na mjestu, nitko ne može krenuti
+  const ready = ok || f.tm > 3;
+  if (!f.t) $('sh').classList.toggle('off', !ready);
+  if (f.t ? ready && f.tm > 1.3 : ready && (f.k !== undefined || f.tm > SETT)) play();
 }
 function choose(k) {
   if (!FT || !FT.wait || FT.t) return;
@@ -78,7 +82,6 @@ function choose(k) {
   buzz(12);
   blip();
   document.querySelectorAll('[data-a]').forEach((b) => b.classList.toggle('on', b.dataset.a === k));
-  if (!k) FT.free = true;
 }
 // akcija kreće: odredi tko trči, kamo i koga blokira
 function play() {
@@ -192,6 +195,11 @@ function playDef(p, t, dt) {
       run(p, p.x, f.r.z * 0.45, 3.4, dt);
       return true;
     }
+  }
+  // zid se ne raspadne čim zvizne: najbliži izađe na loptu, ostali još malo drže crtu
+  if (f.tm < 0.7 && p.hm != null && !(p === ctrl && t === 0) && p !== near(field(t), f.v)) {
+    run(p, dir(f.t) * (GX - lineX(p.hm)), p.hm, 4, dt);
+    return true;
   }
   return false;
 }
