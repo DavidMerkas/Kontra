@@ -1,0 +1,416 @@
+// Glavna petlja: jedan korak igre
+
+/* ---------- korak igre ---------- */
+function step(rdt) {
+  if (paused) return;
+  real += rdt;
+  if (RP) return replayStep(rdt);
+  RD = rdt;
+  if (view !== pv) {
+    pv = view;
+    if (stick) {
+      stick.x = stick.lx;
+      stick.y = stick.ly;
+      inp.x = inp.z = 0;
+    }
+    drawStick();
+  }
+  let dt = rdt * (S ? T_S : E ? (E.pre > 0 ? 0.05 : 0.36) : hold > 0.25 && !dead ? 0.6 : 1);
+  if (stopF > 0) {
+    stopF -= rdt;
+    dt = rdt * 0.03;
+  }
+  time += dt;
+  if (on) {
+    if (inMatch()) {
+      matchStep(dt);
+      if (!on) return;
+    }
+    possT += dt;
+    duelCd -= rdt;
+    vkCd -= rdt;
+    contactQ(rdt);
+    for (const p of [...squad(0), ...squad(1)])
+      if (p.out > 0) {
+        p.out -= dt;
+        if (p.out <= 0) {
+          p.out = 0;
+          p.x = 0;
+          p.z = HW - 0.4;
+          p.vx = p.vz = p.h = 0;
+          p.c.g.visible = p.c.sh.visible = true;
+        }
+      }
+    const q = [...squad(0), ...squad(1)].find((p) => p.out > 0);
+    $('pw').hidden = !q && !SO;
+    if (SO) $('pw').textContent = 'Sedmerci ' + SO.r[0] + ' : ' + SO.r[1];
+    else if (q) $('pw').textContent = (q.t ? 'Gosti igrač manje ' : 'Mi igrač manje ') + Math.ceil(q.out) + ' s';
+    if (tipT > 0) {
+      tipT -= rdt;
+      if (tipT <= 0) $('tip').hidden = true;
+    }
+    if (dead > 0) {
+      dead -= rdt;
+      for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
+      if (dead <= 0) {
+        SO ? soEnd() : mode === 'igra' ? (RQ && rN > 20 ? replay() : kick(next)) : drillEnd();
+        return;
+      }
+    } else if (stopT > 0) {
+      stopT -= rdt;
+      for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
+      if (stopT <= 0) {
+        const f = after;
+        after = null;
+        f && f();
+        if (!on) return;
+      }
+    } else if (mode !== 'igra') drillStep(dt, rdt);
+    else if (PEN) {
+      PEN.t += rdt;
+      if (!PEN.p.t && PEN.t > 0.9) tryShot();
+      else if (PEN.p.t && PEN.t > 1.2) {
+        const p = PEN.p;
+        PEN = null;
+        botShot(p, true);
+      }
+    } else if (SO) {
+      [...field(0), ...field(1)].forEach((p) => go(p, 0, 0, 0, dt));
+      if (S) shotStep(dt);
+      else if (E) botShotStep(dt);
+      else if (B.mode !== 'shot') {
+        SO.e += rdt;
+        if (SO.e > 1.2) soEnd();
+        if (!on) return;
+      }
+    } else {
+      const h = B.mode === 'held' ? B.by : null;
+      if (S) shotStep(dt);
+      else if (E) botShotStep(dt);
+      if (B.mode === 'free') {
+        loose(dt);
+      } else {
+        attackers(poss, dt);
+        defenders(1 - poss, dt);
+        if (h && !h.gk && B.by === h && !S && !E) {
+          if (h.t === 0) runBall(h, dt);
+          else botBall(h, dt);
+        }
+      }
+      swapT -= rdt;
+      if (poss === 1 && B.mode !== 'free' && !E && !S) {
+        const n = near(field(0), B.p);
+        if (swapT <= 0 && n !== ctrl && d2(n, B.p) < d2(ctrl, B.p) - 1.2) ctrl = n;
+      } else if (B.mode === 'free') {
+        const n = near(field(0), B.p);
+        if (n !== ctrl && d2(n, B.p) < d2(ctrl, B.p) - 0.8) ctrl = n;
+      }
+      if (B.mode === 'held' && inp.want && B.by.t === 0 && !S) {
+        inp.want = false;
+        tryShot();
+      }
+    }
+    const fl = [...field(0), ...field(1)];
+    for (let i = 0; i < fl.length; i++)
+      for (let j = i + 1; j < fl.length; j++) {
+        const a = fl[i],
+          b = fl[j],
+          d = d2(a, b) || 0.01;
+        if (d < 0.66 && !(a.h > 0) && !(b.h > 0)) {
+          const m = 0.66 - d,
+            x = ((a.x - b.x) / d) * m,
+            z = ((a.z - b.z) / d) * m,
+            w = a.piv && a.t === poss ? 0.12 : b.piv && b.t === poss ? 0.88 : 0.5;
+          a.x += x * w;
+          a.z += z * w;
+          b.x -= x * (1 - w);
+          b.z -= z * (1 - w);
+        }
+      }
+  } else {
+    for (const p of [...field(0), ...field(1)]) {
+      const q = p.piv ? 3 : p.lane + 1;
+      p.x = [2.2, 3.4, 1.4, 6.1][q] + (p.t ? 3.4 : 0);
+      p.z = [-3, 0.6, 3, -0.9][q] * (p.t ? 0.8 : 1);
+      p.yaw = p.t ? -1.6 : 1.6;
+    }
+    B.mode = 'held';
+    B.by = A[1];
+  }
+  const sh = S || E;
+  for (const p of [...field(0), ...field(1)]) {
+    const v = Math.hypot(p.vx, p.vz),
+      has = B.mode === 'held' && B.by === p,
+      o = { t: time + p.lane * 1.3 + p.t };
+    if (p.rel > 0) p.rel -= dt;
+    const shooting = (S && S.p === p) || (E && E.p === p);
+    if (!shooting && p.h > 0) {
+      p.h = Math.max(0, p.h - dt * 2.6);
+    }
+    // blok skače uz šutera
+    if (sh && p.t !== sh.p.t) {
+      const g = dir(sh.p.t) * GX;
+      if (d2(p, sh.p) < 3.2 && Math.abs(p.x - g) < Math.abs(sh.p.x - g)) {
+        o.up = 1;
+        p.h = sh.p.h * 0.55;
+        look(p, sh.p.x, sh.p.z, dt);
+      }
+    } else if (!shooting && on) {
+      if (p.mood) look(p, p.x * 0.5, 9, dt);
+      else if (poss !== p.t || B.mode === 'free' || (p.piv && !has && d2(p, B.p) < 12)) look(p, B.p.x, B.p.z, dt);
+      else if (v > 0.6) look(p, p.x + p.vx, p.z + p.vz, dt);
+      else look(p, dir(p.t) * GX, 0, dt);
+      if (poss !== p.t && d2(p, B.p) < 1.9 && !p.mood) o.up = 1;
+    }
+    if (v > 0.5 && !p.h) {
+      p.ph += v * dt * 3.4;
+      o.run = p.ph;
+      o.lean = v / 5;
+    }
+    if (has) {
+      if (p.db > 0.3) o.drib = p.dy;
+      else o.arm = 0;
+    }
+    if (poss !== p.t && !p.mood && d2(p, B.p) < 4) o.low = 1;
+    if (shooting) {
+      const w = S || E;
+      o.air = w.pen ? 0 : 1;
+      o.arm = Math.min(1, w.t / 0.16);
+      if (w.fake) o.arm = w.t < 0.3 ? Math.min(1.5, w.t / 0.17) : 1;
+      o.run = null;
+    }
+    if (p.rel > 0) {
+      o.arm = Math.min(3, 1.9 + (0.5 - p.rel) * 7);
+      o.air = p.h > 0.05 ? 1 : 0;
+    }
+    if (p.mood) o[p.mood] = 1;
+    if (
+      p.piv &&
+      on &&
+      !has &&
+      !sh &&
+      poss === p.t &&
+      B.mode === 'held' &&
+      !B.by.gk &&
+      dir(p.t) * p.x > 6 &&
+      lane(B.by, p, field(1 - p.t)) > 0.75
+    )
+      o.call = 1;
+    if (p.mood === 'yay' && !calm) p.h = Math.abs(Math.sin(time * 8 + p.lane)) * 0.3;
+    if (o.run === null) delete o.run;
+    pose(p.c, o);
+    ease(p.c, dt, p.rel > 0 ? 34 : shooting ? 26 : 20);
+    p.c.g.position.set(p.x, p.h, p.z);
+    p.c.g.rotation.y = p.yaw;
+    p.c.sh.position.set(p.x, 0.015, p.z);
+    p.c.sh.scale.setScalar(1 - cl(p.h * 0.45, 0, 0.5));
+  }
+  keepers(dt, rdt);
+  if (on || true) ball(dt);
+  netStep(dt);
+  if (B.mode !== 'shot' && !S && !E && !PEN && mode === 'igra' && !SO && view !== 'side') {
+    hold -= rdt;
+    if (hold <= 0 && !dead) {
+      view = 'side';
+      drawStick();
+      sweep(900, 350, 0.2);
+    }
+  }
+  sun.target.position.set(cl(ct.x, -9, 9), 0, 0);
+  sun.position.set(sun.target.position.x - 3, 11, 6);
+  if (on) rec();
+  // oznake
+  ballM.position.copy(B.p);
+  ballS.position.set(B.p.x, 0.02, B.p.z);
+  ballS.scale.setScalar(1 / (1 + B.p.y * 0.25));
+  $('tip').classList.toggle('up', view === 'gk');
+  const side = on && view === 'side' && !dead;
+  rT.visible = !!TU && on && ST[TU.i].f === 'run' && !TU.done;
+  if (rT.visible) {
+    rT.position.set(5, 0.03, -2);
+    rT.scale.setScalar(1 + Math.sin(real * 6) * 0.08);
+  }
+  rMe.visible = side;
+  rMe.position.set(ctrl.x, 0.025, ctrl.z);
+  const mine = side && B.mode === 'held' && B.by.t === 0 && !B.by.gk;
+  let i = 0;
+  rMt.forEach((m) => (m.visible = false));
+  for (const m of field(0))
+    if (m !== ctrl && i < 3) {
+      rMt[i].visible = mine;
+      if (mine) rMt[i].material.color.setHex(lane(B.by, m, field(1)) > 0.7 ? 0x3dff7c : 0xff9a2e);
+      rMt[i].position.set(m.x, 0.022, m.z);
+      rMt[i++].scale.setScalar(1 + Math.sin(real * 6) * 0.08);
+    }
+  {
+    const h = B.by,
+      cn = canContact(),
+      d = cn ? d2(ctrl, h) : 9,
+      ok = cn && d < REACH && clean(ctrl, h);
+    rC.visible = cn && d < 3.2;
+    if (rC.visible) {
+      rC.position.set(h.x, 0.028, h.z);
+      rC.material.color.setHex(d >= REACH ? 0x8fd0ff : ok ? 0x3dff7c : 0xff2a3a);
+      rC.material.opacity = d < REACH ? 1 : 0.4;
+      rC.scale.setScalar(ok ? 1.15 : 1);
+    }
+    if (ok !== wasC) {
+      wasC = ok;
+      $('sh').classList.toggle('go', ok);
+    }
+  }
+  rPr.visible = side && press > 0.05 && B.mode === 'held' && !B.by.t;
+  rPr.position.set(B.p.x, 0.03, B.p.z);
+  if (rPr.visible) {
+    rPr.position.set(B.by.x, 0.03, B.by.z);
+    rPr.scale.setScalar(1.9 - press + Math.sin(real * 22) * 0.06 * press);
+    rPr.material.opacity = 0.45 + press * 0.55;
+  }
+  {
+    const o = vkFor(),
+      g = vkCd <= 0 && vkOk(o);
+    if (o && o !== NIL && d2(o, B.by) < 3.6 && vkCd <= 0 && !(o.stun > 0)) {
+      rC.visible = true;
+      rC.position.set(o.x, 0.028, o.z);
+      rC.material.color.setHex(g ? 0x3dff7c : 0x8fd0ff);
+      rC.material.opacity = g ? 1 : 0.35;
+      rC.scale.setScalar(g ? 1.1 : 0.95);
+    }
+    if (g !== wasV) {
+      wasV = g;
+      $('vk').classList.toggle('go', g);
+    }
+    const c = vkCd > 0;
+    if (c !== wasD) {
+      wasD = c;
+      $('vk').classList.toggle('off', c);
+    }
+  }
+  const f = B.f,
+    mk = f && f.s < 0 && f.u > 0.13 && f.u < f.uk;
+  aim.visible = !!S || !!mk;
+  aim.d.visible = !!S;
+  if (S) {
+    const r = Math.max(0.15, spread(S.q) + (S.sway + S.pr) * 0.5 + 0.1);
+    aim.position.set(GX - 0.05, S.aim ? S.y : 1.05, S.aim ? S.z : 0);
+    aim.d.position.copy(aim.position);
+    aim.scale.setScalar(S.type === 1 && S.aim ? r * 0.8 : r);
+    const g = S.q > 0.85;
+    aim.r.material.color.setHex(g ? 0x3dff7c : 0xffffff);
+    aim.g.visible = g;
+    if (g && !S.g) {
+      blip();
+      buzz(35);
+    }
+    S.g = g;
+  }
+  const gr = !!S && S.q > 0.85;
+  if (gr !== wasG) {
+    wasG = gr;
+    $('gl').classList.toggle('on', gr);
+    $('sh').classList.toggle('go', gr);
+  }
+  if (!S) aim.g.visible = false;
+  for (const z of ZN) {
+    z.visible = !!S && (!TU || ST[TU.i].y === z.ty);
+    if (S) {
+      const on = S.aim && S.type === z.ty,
+        hot = z.ty === 2 && kp[1].d > 1.4;
+      z.material.color.setHex(on ? 0x3dff7c : hot ? 0xffd21a : 0x8fd0ff);
+      z.material.opacity = on ? 1 : hot ? 0.8 + Math.sin(real * 14) * 0.2 : 0.72;
+    }
+  }
+  if (!calm)
+    for (const m of flashes) {
+      m.t -= rdt;
+      if (m.t < 0) {
+        m.visible = !m.visible;
+        m.t = m.visible ? 0.06 : rnd(0.4, 3);
+        if (m.visible) m.position.set(rnd(-15, 15), rnd(1.6, 5), -9.2 - rnd(0, 4));
+      }
+    }
+  aim.rotation.y = mk ? Math.atan2(kp[0].ux, kp[0].uz) : Math.PI / 2;
+  {
+    const k = kp[0],
+      g = view === 'gk' && !dead && (E || PEN || B.f || (DR && DR.w)),
+      rr = 0.33 + (k.d - 0.6) * 0.2,
+      hit = mk && Math.hypot(f.kz - k.x, f.k.y - k.y) < rr;
+    for (const m of [covF, covR]) {
+      m.visible = !!g;
+      if (g) {
+        m.position.set(k.px + k.vx * k.x, k.y, k.pz + k.vz * k.x);
+        m.rotation.y = Math.atan2(k.ux, k.uz);
+        m.scale.setScalar(rr);
+        m.material.color.setHex(hit ? 0x3dff7c : 0xffffff);
+      }
+    }
+    covF.material.opacity = hit ? 0.34 : 0.16;
+    const ct = !!mk && Math.hypot(f.kz - k.x, f.k.y - k.y) < LV().ca + 0.02;
+    catR.visible = !!g;
+    catF.visible = !!g && ct;
+    for (const m of [catR, catF]) {
+      m.position.copy(covR.position);
+      m.rotation.y = covR.rotation.y;
+      m.scale.setScalar(LV().ca);
+    }
+    cnt.visible = !!E;
+    if (E) {
+      const T0 = (E.fake ? 0.52 : 0.4) / 0.36,
+        q = cl((Math.max(0, E.pre) + (T0 - E.t / 0.36)) / (E.pre0 + T0), 0, 1);
+      cnt.position.copy(B.p);
+      cnt.quaternion.copy(cam.quaternion);
+      cnt.scale.setScalar(0.2 + q * 1.1);
+    }
+    if (last3) {
+      last3.t -= rdt;
+      lastR.visible = last3.t > 0;
+      lastR.position.copy(last3.p);
+      lastR.quaternion.copy(cam.quaternion);
+      lastR.material.color.setHex(last3.c);
+      lastR.scale.setScalar(1.5 + Math.sin(real * 16) * 0.15);
+      if (last3.t <= 0) last3 = null;
+    }
+    // gdje stati u obrani: točka između igrača s loptom i gola
+    const h = B.by,
+      cn = canContact() && !h.gk;
+    rSp.visible = cn;
+    if (cn) {
+      const gx = -GX - h.x,
+        gz = -h.z,
+        n = Math.hypot(gx, gz) || 1,
+        x = h.x + (gx / n) * 0.95,
+        z = h.z + (gz / n) * 0.95,
+        ok = Math.hypot(ctrl.x - x, ctrl.z - z) < 0.7;
+      rSp.position.set(x, 0.024, z);
+      rSp.material.color.setHex(ok ? 0x3dff7c : 0xffffff);
+      rSp.material.opacity = ok ? 0.55 : 0.3 + Math.sin(real * 7) * 0.12;
+    }
+  }
+  if (mk) {
+    aim.position.copy(f.k);
+    aim.scale.setScalar(0.2 + (f.uk - f.u) * 0.5);
+    aim.r.material.color.setHex(0xffc21a);
+  }
+  if (B.mode === 'shot') {
+    for (let i = tr.length - 1; i > 0; i--) tr[i].position.copy(tr[i - 1].position);
+    tr[0].position.copy(B.p);
+  } else if (tr[0].visible) tr.forEach((m) => (m.visible = false));
+  for (const m of conf)
+    if (m.visible) {
+      m.l -= dt;
+      m.v.y -= 9 * dt;
+      m.v.multiplyScalar(1 - dt * 0.8);
+      m.position.addScaledVector(m.v, dt);
+      m.rotation.x += dt * 9;
+      m.rotation.y += dt * 6;
+      if (m.l < 0 || m.position.y < 0) m.visible = false;
+    }
+  cheer = Math.max(0, cheer - rdt * 0.45);
+  shake = Math.max(0, shake - rdt * 0.5);
+  fans.uniforms.t.value = calm ? 0 : real;
+  fans.uniforms.ch.value = cheer;
+  if (cg) cg.gain.setTargetAtTime(mute || !on ? 0 : 0.06 + cheer * 0.4, AC.currentTime, 0.08);
+  const can = on && B.mode === 'held' && B.by.t === 0 && !B.by.gk;
+  ui(can);
+  camera(1 - Math.exp(-(view === 'side' ? 6.5 : 11) * rdt), rdt);
+}

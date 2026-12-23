@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kontra</title>
+    <meta name="description" content="Rukomet 4 na 4 protiv botova. Trči, varaj, dodaj pivotu, pucaj i brani, sve palcima." />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <meta name="theme-color" content="#060d24" />
+    <meta property="og:title" content="Kontra" />
+    <meta property="og:url" content="https://davidmerkas.github.io/Kontra/" />
+    <meta property="og:image" content="https://davidmerkas.github.io/Kontra/slike/napad.jpg" />
+    <meta property="og:description" content="Rukomet 4 na 4 protiv botova. Trči, varaj, dodaj pivotu, pucaj i brani, sve palcima." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Kontra" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="ikone/ikona.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="ikone/ikona-180.png" />
+    <link rel="stylesheet" href="css/font.css" />
+    <link rel="stylesheet" href="css/stil.css" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+    <div id="hud" hidden>
+      <div id="gl"></div>
+      <div id="sc"><i></i><em id="e0">Mi</em><span id="s0">0</span><span id="s1">0</span><em id="e1">Gosti</em><span id="ck" hidden>1:00</span><i></i></div>
+      <div class="cor">
+        <button id="fs" class="fsb" aria-label="Cijeli ekran">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg></button
+        ><button id="mu" aria-label="Zvuk">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9v6h4l5 4V5L8 9z" />
+            <path id="wv" d="M17 8.5a5 5 0 010 7" />
+          </svg></button
+        ><button id="pa" aria-label="Pauza">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+      </div>
+      <div id="call" aria-live="polite"></div>
+      <div id="tip" hidden></div>
+      <div id="tu" hidden>
+        <b id="tn"></b>
+        <p id="tx" aria-live="polite"></p>
+        <button id="ts">Preskoči korak</button>
+      </div>
+      <div id="rp" hidden>
+        <div id="rl"><b>Snimka</b><span id="rn"></span></div>
+        <button id="rk">Preskoči</button>
+      </div>
+      <div id="wp" aria-hidden="true">Kontra</div>
+      <div id="stk" hidden><i></i></div>
+      <div id="pw" hidden></div>
+      <div id="opt" hidden><button id="o1"></button><button id="o2"></button><button id="o3"></button></div>
+      <button id="vk" class="ab" hidden>Varka</button><button id="ps" class="ab" hidden>Pas</button><button id="sh" class="ab" hidden>Šut</button>
+    </div>
+    <div id="end" hidden>
+      <div id="eb">
+        <div>
+          <h2 id="et"></h2>
+          <div id="ef"></div>
+          <p id="en"></p>
+          <div id="mvp"></div>
+          <div class="bt"><button id="ag">Još jedna</button><button id="mn" class="tr">Izbornik</button></div>
+        </div>
+        <div id="es"></div>
+      </div>
+    </div>
+    <div id="menu">
+      <section class="pg" id="p-main">
+        <h1>Kontra</h1>
+        <div class="ls">
+          <button class="go" id="go" data-p="tez">Igraj<span>2 x 60 s</span></button><button data-m="tut">Tutorial<span>9 koraka</span></button
+          ><button data-p="vjez">Vježbaj</button><button data-p="stat">Statistika</button><button data-p="post">Postavke</button>
+        </div>
+        <p id="rot">Okreni mobitel položeno, vidiš više terena.</p>
+      </section>
+      <section class="pg" id="p-tez" hidden>
+        <h2>Težina</h2>
+        <div class="ls">
+          <button class="lv" style="--c: #3dff7c" data-l="0">Lako<span>za zagrijavanje</span></button
+          ><button class="lv" style="--c: #ffc21a" data-l="1">Normalno<span>ravnopravna tekma</span></button
+          ><button class="lv" style="--c: #ff3b48" data-l="2">Teško<span>ne praštaju ništa</span></button>
+        </div>
+        <button class="bk" data-p="main">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Natrag
+        </button>
+      </section>
+      <section class="pg w" id="p-stat" hidden>
+        <h2>Statistika</h2>
+        <div id="sb"></div>
+        <button class="bk" data-p="main">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Natrag
+        </button>
+      </section>
+      <section class="pg" id="p-vjez" hidden>
+        <h2>Vježbaj</h2>
+        <div class="ls">
+          <button data-m="sut">Šut<span>jaki, lob i od poda</span></button><button data-m="gol">Golman<span>obrane i izlazak</span></button>
+        </div>
+        <button class="bk" data-p="main">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Natrag
+        </button>
+      </section>
+      <section class="pg" id="p-post" hidden>
+        <h2>Postavke</h2>
+        <p class="lb">Kontrole</p>
+        <div class="sg"><button data-c="1">Mobitel</button><button data-c="0">Tipkovnica i miš</button></div>
+        <div class="ls">
+          <button id="ms">Zvuk<span id="mv"></span></button><button id="fm" class="fsb">Cijeli ekran<span id="fv">isključen</span></button
+          ><button id="sn">Usporene snimke<span id="snv"></span></button><button data-p="how">Pregled kontrola</button>
+        </div>
+        <button class="bk" data-p="root">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Natrag
+        </button>
+      </section>
+      <section class="pg w" id="p-how" hidden>
+        <h2>Pregled kontrola</h2>
+        <div class="how" id="how"></div>
+        <button class="bk" data-p="post">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>Natrag
+        </button>
+      </section>
+      <section class="pg" id="p-pauza" hidden>
+        <h2>Pauza</h2>
+        <div class="ls">
+          <button class="go" id="rs">Nastavi</button><button id="nw">Ispočetka</button><button data-p="post">Postavke</button
+          ><button id="qt">Izađi u izbornik</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="vendor/three.min.js"></script>
+    <!-- Redoslijed je bitan: svaka datoteka koristi ono što je definirano u prethodnima. -->
+    <script src="js/teren.js"></script>
+    <script src="js/likovi.js"></script>
+    <script src="js/zvuk.js"></script>
+    <script src="js/stanje.js"></script>
+    <script src="js/kretanje.js"></script>
+    <script src="js/potezi.js"></script>
+    <script src="js/botovi.js"></script>
+    <script src="js/sut.js"></script>
+    <script src="js/utakmica.js"></script>
+    <script src="js/tutorial.js"></script>
+    <script src="js/golmani.js"></script>
+    <script src="js/lopta.js"></script>
+    <script src="js/kamera.js"></script>
+    <script src="js/korak.js"></script>
+    <script src="js/kontrole.js"></script>
+    <script src="js/aplikacija.js"></script>
+  </body>
+</html>

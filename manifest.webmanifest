@@ -1,0 +1,17 @@
+{
+  "name": "Kontra",
+  "short_name": "Kontra",
+  "description": "Rukomet 4 na 4 protiv botova. Trči, varaj, dodaj pivotu, pucaj i brani, sve palcima.",
+  "lang": "hr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#060d24",
+  "theme_color": "#060d24",
+  "icons": [
+    { "src": "ikone/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikone/ikona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikone/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

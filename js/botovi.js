@@ -1,0 +1,130 @@
+// Odluke botova: napad, obrana, pivot
+
+/* ---------- mozak botova ---------- */
+// Pivot stoji na crti i traži rupu: mjesto na luku do kojeg je put lopte najčišći. Leđima je golu i diže ruku kad je sam.
+const arcX = (z) => {
+  const q = cl(Math.abs(z) - 1.5, 0, 3.6);
+  return Math.sqrt((ZR + 0.42) ** 2 - q * q);
+};
+function pivot(p, s, t, dt) {
+  p.pt = (p.pt || 0) - dt;
+  if (p.pt <= 0 || p.pz == null) {
+    p.pt = rnd(0.45, 0.75);
+    let b = -9;
+    for (const z of [-2.8, -1.6, -0.5, 0.5, 1.6, 2.8]) {
+      const q =
+        Math.min(lane(B.p, { x: s * (GX - arcX(z)), z }, field(1 - t)), 1.3) - Math.abs(z - p.z) * 0.28 + rnd(0, 0.15);
+      if (q > b) {
+        b = q;
+        p.pz = z;
+      }
+    }
+  }
+  const far = s * (s * GX - p.x) > 7;
+  run(p, s * (GX - arcX(p.pz)), p.pz, far ? 4.4 * (t ? LV().sp : 1) : 2.5, dt);
+}
+function attackers(t, dt) {
+  const s = dir(t);
+  for (const p of field(t)) {
+    if (p === B.by && B.mode === 'held') continue;
+    if (p === ctrl && t === 0 && B.mode === 'pass') {
+      run(p, p.x + inp.x * 2, p.z + inp.z * 2, 3, dt);
+      continue;
+    }
+    if ((S && S.p === p) || (E && E.p === p)) continue;
+    if (p.piv) {
+      pivot(p, s, t, dt);
+      continue;
+    }
+    const o = near(field(1 - t), p);
+    let x = s * (GX - (p.lane ? 2.9 + Math.sin(time * 0.7 + p.lane) * 0.7 : 8.4)),
+      z = p.lane * 6 + (p.lane ? 0 : Math.sin(time * 0.9 + t) * 0.7);
+    if (!p.lane && d2(o, p) < 1.6) z += Math.sign(p.z - o.z || 1) * 1;
+    run(p, x, z, t ? 4.3 * LV().sp : 4.3, dt);
+  }
+}
+function defenders(t, dt) {
+  const own = -dir(t),
+    bx = B.p.x;
+  for (const p of field(t)) {
+    if (p === ctrl && t === 0 && (inp.x || inp.z) && !S && !E) {
+      go(p, inp.x, inp.z, 4.9, dt);
+      continue;
+    }
+    let m = T[1 - t][p.piv ? 3 : p.lane + 1];
+    if (m.out > 0) m = near(field(1 - t), p);
+    const hb = B.mode === 'held' && B.by === m,
+      gd = Math.hypot(m.x - own * GX, m.z);
+    const k = hb ? 0.75 : 1.5;
+    let x = m.x + ((own * GX - m.x) / gd) * k,
+      z = m.z - (m.z / gd) * k;
+    if (Math.abs(m.x - own * GX) > 9.5) {
+      x = own * (GX - (p.piv ? 6.2 : 7.6));
+      z = m.z * 0.7;
+    } else if (m.piv && !hb) {
+      {
+        const gx = B.p.x - m.x,
+          gz = B.p.z - m.z,
+          n = Math.hypot(gx, gz) || 1;
+        x = m.x + (gx / n) * 0.8;
+        z = m.z + (gz / n) * 0.8;
+      }
+      run(p, x, z, (t ? 4 : 3.3) * (t ? LV().sp : 1), dt);
+      continue;
+    }
+    run(p, x, z, (hb ? 3.75 : 3.9) * (t ? LV().sp : 1), dt);
+  }
+}
+function loose(dt) {
+  for (const t of [0, 1]) {
+    const n = near(field(t), B.p);
+    for (const p of field(t)) {
+      if (p === ctrl && t === 0 && (inp.x || inp.z)) go(p, inp.x, inp.z, 4.9, dt);
+      else if (p === n) run(p, B.p.x + B.v.x * 0.25, B.p.z + B.v.z * 0.25, t ? 4.4 * LV().sp : 4.4, dt);
+      else run(p, (t === poss ? 1 : -1) * dir(t) * (p.piv ? 6.8 : 4), p.lane * 4.2, 3.6, dt);
+    }
+  }
+}
+function botPiv(p, dt) {
+  const s = dir(1),
+    o = near(field(0), p);
+  run(p, s * (GX - arcX(p.z)), p.z + (d2(o, p) < 1.3 ? (p.z > o.z ? 1 : -1) * 0.8 : 0), 2.6 * LV().sp, dt);
+  p.think -= dt;
+  if (p.think <= 0) {
+    p.think = LV().th;
+    if (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2) return botShot(p);
+    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.7);
+    if (ms.length) pass(p, pick(ms));
+  }
+}
+function botBall(p, dt) {
+  if (p.piv) return botPiv(p, dt);
+  const s = dir(1),
+    gd = Math.hypot(p.x - s * GX, p.z),
+    o = near(field(0), p),
+    od = d2(o, p);
+  const wing = p.lane && Math.abs(p.z) > 4.2 && gd < 9.5;
+  let x = s * (GX - (wing ? 2.7 : 6.8)),
+    z = wing ? p.lane * 6.05 : p.lane * 3.3 + Math.sin(possT * 1.8 + p.lane) * 1.5;
+  if (!wing && od < 1.5) z += (p.z > o.z ? 1 : -1) * 1.6;
+  run(p, x, z, 4 * LV().sp, dt);
+  p.think -= dt;
+  if (p.think <= 0) {
+    p.think = LV().th;
+    const open = lane(p, { x: s * GX, z: 0 }, field(0)) > 0.55;
+    if (gd < 8.6 && possT > 2.6 && (!wing || gd < 6.9) && (open ? Math.random() < (wing ? 0.6 : LV().q) : possT > 7)) {
+      botShot(p);
+      return;
+    }
+    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.75);
+    if (ms.length && (press > 0.35 || Math.random() < (wing ? 0.12 : 0.34))) {
+      const pv = ms.find((m) => m.piv);
+      if (pv && Math.random() < LV().pv) return pass(p, pv);
+      const w = ms.filter((m) => m.lane && Math.abs(m.z) > 4.2 && s * (GX - m.x) < 7);
+      pass(
+        p,
+        pick(w.length && Math.random() < 0.6 ? w : ms.filter((m) => !m.piv).length ? ms.filter((m) => !m.piv) : ms),
+      );
+    }
+  }
+}

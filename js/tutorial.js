@@ -1,0 +1,466 @@
+// Tutorial i vježbanje
+
+/* ---------- tutorial: korak po korak, svaki moraš izvesti ---------- */
+const ST = [
+  {
+    k: 'polje',
+    f: 'run',
+    n: 'Trči',
+    m: 'Lijevim palcem dovedi igrača u zeleni krug.',
+    d: 'Tipkama WASD dovedi igrača u zeleni krug.',
+  },
+  { k: 'polje', f: 'pass', n: 'Dodaj', m: 'Stisni Pas ili tapni suigrača.', d: 'Klikni suigrača ili stisni E.' },
+  {
+    k: 'sut',
+    y: 0,
+    n: 'Jaki šut',
+    m: 'Kad ekran pozeleni, tapni kut gola. Ovdje igrač skače sam, a u tekmi stisneš Šut.',
+    d: 'Kad ekran pozeleni, klikni kut gola. Ovdje igrač skače sam, a u tekmi klikneš za skok.',
+    g: 1,
+  },
+  {
+    k: 'sut',
+    y: 2,
+    n: 'Lob',
+    m: 'Golman je istrčao! Kad pozeleni, tapni polje iznad gola.',
+    d: 'Golman je istrčao! Kad pozeleni, klikni polje iznad gola.',
+    g: 2,
+  },
+  {
+    k: 'sut',
+    y: 1,
+    n: 'Šut od poda',
+    m: 'Kad pozeleni, tapni polje ispod gola.',
+    d: 'Kad pozeleni, klikni polje ispod gola.',
+    g: 1,
+  },
+  {
+    k: 'gol',
+    n: 'Obrani šut',
+    m: 'Ti si golman. Gljivicom dovedi ruke na žuti krug. Točno u sredinu: hvataš!',
+    d: 'Ti si golman. Dovedi miš na žuti krug. Točno u sredinu: hvataš!',
+  },
+  {
+    k: 'gol',
+    x: 1,
+    n: 'Istrči van',
+    m: 'Drži Izađi prije šuta da zatvoriš kut.',
+    d: 'Drži klik ili razmaknicu prije šuta da zatvoriš kut.',
+  },
+  {
+    k: 'polje',
+    f: 'kont',
+    n: 'Ukradi loptu',
+    m: 'Priđi mu sprijeda. Kad lopta ide prema podu i krug pozeleni, stisni Kontakt.',
+    d: 'Priđi mu sprijeda. Kad lopta ide prema podu i krug pozeleni, klikni.',
+  },
+  {
+    k: 'polje',
+    f: 'vark',
+    n: 'Varka',
+    m: 'Kreni prema braniču. Kad krug oko njega pozeleni, stisni Varka.',
+    d: 'Kreni prema braniču. Kad krug oko njega pozeleni, stisni R.',
+  },
+];
+function kd() {
+  return mode === 'tut' ? (TU ? ST[TU.i].k : '') : mode;
+}
+const onField = () => mode === 'igra' || kd() === 'polje',
+  rT = ring(0.95, 0.16, 0x3dff7c);
+function tutUi(h, ok) {
+  const t = ST[TU.i];
+  $('tu').hidden = false;
+  $('tu').classList.toggle('ok', !!ok);
+  $('tn').textContent = TU.i + 1 + ' od ' + ST.length + '  ' + t.n;
+  $('tx').textContent = ok ? 'Bravo!' : h || (touch ? t.m : t.d);
+}
+function tutGo(i, h) {
+  const t = ST[i];
+  TU.i = i;
+  TU.done = 0;
+  TU.t = 0;
+  O.blok = 0;
+  O.gol = t.g || 0;
+  O.tip = 1;
+  O.brz = 0;
+  $('call').className = '';
+  reset();
+  tutUi(h);
+  if (t.k !== 'polje') return drill();
+  S = E = PEN = null;
+  dead = stopT = 0;
+  B.f = null;
+  view = 'side';
+  hold = 0;
+  all.forEach((p) => {
+    p.mood = null;
+    p.vx = p.vz = p.h = p.stun = p.rel = 0;
+  });
+  const me = A[1],
+    o = t.f === 'pass' ? A[2] : t.f === 'kont' || t.f === 'vark' ? Bt[1] : null;
+  [...squad(0), ...squad(1)].forEach((p) => {
+    p.off = p !== me && p !== o;
+    p.c.g.visible = p.c.sh.visible = !p.off;
+  });
+  me.x = t.f === 'kont' ? -6 : 0;
+  me.z = t.f === 'kont' ? 1.5 : 0;
+  if (o) {
+    o.x = t.f === 'kont' ? -1.5 : t.f === 'vark' ? 5 : 4;
+    o.z = t.f === 'kont' ? -0.5 : t.f === 'vark' ? 0 : 2.6;
+    o.vt = 0;
+  }
+  vkCd = 0;
+  me.vk = me.bo = 0;
+  give(t.f === 'kont' ? o : me, 99);
+  poss = t.f === 'kont' ? 1 : 0;
+  ctrl = me;
+  cdir = dir(poss);
+  drawStick();
+}
+function tutField(dt) {
+  const t = ST[TU.i],
+    me = A[1];
+  TU.t += dt;
+  if (t.f === 'run') {
+    go(me, inp.x, inp.z, 4.7, dt);
+    if (Math.hypot(me.x - 5, me.z + 2) < 0.9) tutOk();
+  } else if (t.f === 'pass') {
+    for (const p of field(0))
+      if (p === ctrl && B.mode === 'held') go(p, inp.x, inp.z, 4.7, dt);
+      else go(p, 0, 0, 0, dt);
+    if (B.mode === 'held' && B.by === A[2]) tutOk();
+  } else if (t.f === 'vark') {
+    runBall(me, dt);
+    const o = Bt[1];
+    if (TU.done) go(o, 0, 0, 0, dt);
+    else run(o, Math.max(me.x + 0.85, 1), me.z, 1.5, dt);
+  } else {
+    go(me, inp.x, inp.z, 4.9, dt);
+    const o = Bt[1];
+    if (B.by === o) run(o, -1.5 + Math.sin(TU.t * 0.6) * 1.5, Math.sin(TU.t * 0.9) * 2.5, 1.9, dt);
+    else {
+      go(o, 0, 0, 0, dt);
+      tutOk();
+    }
+  }
+}
+function tutOk() {
+  if (TU.done) return;
+  TU.done = 1.2;
+  tutUi('', true);
+  cheer = 0.8;
+  blip();
+  buzz(30);
+}
+function tutNext() {
+  if (TU.i + 1 < ST.length) tutGo(TU.i + 1);
+  else tutDone();
+}
+function tutEnd() {
+  const t = ST[TU.i];
+  if (TU.done) return tutNext();
+  if (t.x)
+    return DR.d > 1.9
+      ? (tutOk(), (DR.e = 0), (dead = 0))
+      : tutGo(TU.i, 'Stisni i drži ' + (touch ? 'Izađi' : 'klik') + ' čim igrač krene u skok.');
+  if (t.k === 'gol')
+    return DR.r === null
+      ? (tutOk(), (DR.e = 0))
+      : tutGo(TU.i, 'Skoro! ' + (touch ? 'Gljivicom dođi' : 'Dođi') + ' na žuti krug čim se pojavi.');
+  if (DR.r === 0 && DR.ty === t.y && DR.q > 0.85) {
+    tutOk();
+    DR.e = 0;
+    dead = 0;
+    return;
+  }
+  tutGo(
+    TU.i,
+    DR.ty == null
+      ? 'Igrač je sletio. ' + (touch ? 'Tapni' : 'Klikni') + ' dok je u zraku.'
+      : DR.ty !== t.y
+        ? 'To je bio drugi šut. Gađaj ' + (t.y === 0 ? 'u sam gol.' : 'označeno polje.')
+        : DR.q <= 0.85
+          ? 'Čekaj da rub ekrana pozeleni, pa tek onda ' + (touch ? 'tapni.' : 'klikni.')
+          : 'Bilo je blizu, probaj opet.',
+  );
+}
+function tutDone() {
+  on = false;
+  TU = null;
+  mode = 'igra';
+  S = E = PEN = DR = null;
+  B.f = null;
+  view = 'side';
+  all.forEach((p) => {
+    p.off = false;
+    p.mood = null;
+    p.h = p.vx = p.vz = 0;
+    p.c.g.visible = p.c.sh.visible = true;
+  });
+  reset();
+  $('tu').hidden = $('hud').hidden = true;
+  $('gl').classList.remove('on');
+  $('et').textContent = 'Spreman si!';
+  $('ef').textContent = '';
+  $('en').textContent = 'Prošao si sve korake. Vrijeme je za pravu tekmu.';
+  $('es').innerHTML = $('mvp').innerHTML = '';
+  $('eb').className = 'solo';
+  $('ag').textContent = 'Utakmica';
+  $('end').hidden = false;
+}
+/* ---------- vježbanje ---------- */
+const OPT = {
+  sut: [
+    ['Golman', ['miješano', 'ostaje', 'izlazi'], 'gol'],
+    ['Blok', ['nema', 'jedan'], 'blok'],
+    ['Pozicija', ['sve', 'krilo', 'vanjski'], 'poz'],
+  ],
+  gol: [
+    ['Šutevi', ['svi', 'jaki', 'od poda', 'lob'], 'tip'],
+    ['Brzina', ['sporo', 'normalno', 'brzo'], 'brz'],
+    ['Pozicija', ['sve', 'krilo', 'vanjski'], 'poz'],
+  ],
+};
+function optUi() {
+  const l = OPT[mode];
+  $('opt').hidden = !l;
+  if (l) l.forEach((o, i) => ($('o' + (i + 1)).innerHTML = o[0] + ': <b>' + o[1][O[o[2]]] + '</b>'));
+}
+[0, 1, 2].forEach(
+  (i) =>
+    ($('o' + (i + 1)).onclick = (e) => {
+      const o = OPT[mode][i];
+      O[o[2]] = (O[o[2]] + 1) % o[1].length;
+      optUi();
+      e.currentTarget.blur();
+    }),
+);
+function hudUi() {
+  $('e0').textContent = mode === 'igra' ? 'Mi' : kd() === 'sut' ? 'Golovi' : 'Obrane';
+  $('e1').textContent = mode === 'igra' ? 'Gosti' : 'od';
+  $('s0').textContent = score[0];
+  $('s1').textContent = score[1];
+  optUi();
+}
+function drill() {
+  S = E = PEN = null;
+  dead = stopT = 0;
+  B.f = null;
+  after = null;
+  hold = 0;
+  all.forEach((p) => {
+    p.mood = null;
+    p.vx = p.vz = p.h = p.stun = p.rel = 0;
+  });
+  const sh = kd() === 'sut',
+    me = sh ? A[1] : Bt[1],
+    s = sh ? 1 : -1,
+    wg = !TU && (O.poz === 1 || (O.poz === 0 && Math.random() < 0.36)),
+    z = wg ? pick([-5.75, 5.75]) : pick([-3.4, -1.8, 0, 1.8, 3.4]) + rnd(-0.4, 0.4),
+    x = s * (GX - (wg ? rnd(2.6, 3.1) : rnd(6.9, 7.8) - Math.abs(z) * 0.15));
+  [...squad(0), ...squad(1)].forEach((p) => {
+    p.off = p !== me;
+    p.out = 0;
+  });
+  if (sh && O.blok) {
+    const b = Bt[1];
+    b.off = false;
+    b.x = x + 1.5;
+    b.z = z * 0.8 + rnd(-0.5, 0.5);
+    b.yaw = -Math.PI / 2;
+  }
+  [...squad(0), ...squad(1)].forEach((p) => (p.c.g.visible = p.c.sh.visible = !p.off));
+  me.x = x;
+  me.z = z;
+  me.yaw = (s * Math.PI) / 2;
+  give(me, 9);
+  poss = sh ? 0 : 1;
+  ctrl = A[1];
+  view = sh ? 'shoot' : 'gk';
+  const k = kp[sh ? 1 : 0];
+  k.x = k.b = 0;
+  k.y = 1.1;
+  k.d = 0.6;
+  k.th = angTo(me, s);
+  gf(k, sh ? 1 : 0);
+  want.z = 0;
+  want.y = 1.1;
+  want.m = false;
+  DR = { t: 0, w: true, r: null, e: 0 };
+  drawStick();
+}
+function drillStep(dt, rdt) {
+  if (TU && TU.done) {
+    TU.done -= rdt;
+    if (TU.done <= 0) return tutNext();
+  }
+  if (kd() === 'polje') return tutField(dt);
+  if (DR) DR.d = Math.max(DR.d || 0, kp[0].d);
+  [...field(0), ...field(1)].forEach((p) => go(p, 0, 0, 0, dt));
+  if (S) return shotStep(dt);
+  if (E) return botShotStep(dt);
+  if (DR.w) {
+    DR.t += rdt;
+    if (DR.t > 0.75) {
+      DR.w = false;
+      if (kd() === 'sut') {
+        tryShot();
+        if (TU && S) {
+          S.plan = 'stay';
+          S.rs = 0.1;
+          S.tr = 0;
+          S.read = false;
+          S.sway = 0;
+          S.out = ST[TU.i].y === 2 ? 1 : 0;
+        }
+      } else botShot(B.by);
+    }
+    return;
+  }
+  if (B.mode === 'shot') return;
+  DR.e += rdt;
+  if (DR.e > 1.15 && !(TU && TU.done)) drillEnd();
+}
+function drillEnd() {
+  if (TU) return tutEnd();
+  score[1]++;
+  if (kd() === 'sut' ? DR.r === 0 : DR.r === null) score[0]++;
+  hudUi();
+  drill();
+}
+// smjer skoka: s vanjske pozicije prema golu, s krila prema sredini da se otvori kut
+function leap(p, s, dt) {
+  const wg = Math.abs(Math.atan2(p.z, Math.abs(s * GX - p.x))) > 0.72,
+    tx = wg ? s * (GX - 3.9) : s * GX,
+    tz = wg ? p.z * 0.25 : 0,
+    n = Math.hypot(tx - p.x, tz - p.z) || 1,
+    v = wg ? 3 : 1.5;
+  p.x += ((tx - p.x) / n) * v * dt;
+  p.z += ((tz - p.z) / n) * v * dt;
+}
+function botShot(p, pen) {
+  want.m = false;
+  E = { p, pen, zi: !pen && zicer(p, 0), t: 0, fake: Math.random() < 0.25 };
+  E.pre = E.pre0 = pen ? 0.35 : mode === 'igra' ? (seenGk++ < 3 ? 1.5 : 1.05) * LV().pre : 0.6;
+  view = 'gk';
+  sweep(1600, 300);
+  blip();
+  buzz([25, 40, 25]);
+  const k = kp[0];
+  if (!pen) {
+    k.x = k.b = 0;
+    k.y = 1.1;
+    want.z = 0;
+    want.y = 1.1;
+    if (mode === 'igra') {
+      shout(
+        'Brani!',
+        '#f4f7ff',
+        p.piv ? 'Pivot s crte' : Math.abs(p.z) > 4 ? 'Šut s krila' : E.zi ? 'Zicer' : 'Šut izvana',
+      );
+      $('call').classList.add('l');
+    }
+  }
+  tip(
+    E.zi ? 'iz' : 'gk',
+    E.zi && Math.abs(p.z) < 4
+      ? (touch ? 'Drži Izađi' : 'Drži klik ili razmaknicu') + ' da zatvoriš kut, ali pazi na lob'
+      : (touch ? 'Gljivicom' : 'Mišem') + ' vodi ruke na žuti krug. Pogodi u sredinu i hvataš loptu',
+    4,
+  );
+}
+let pv = 'side',
+  seenGk = 0,
+  RD = 0;
+function botShotStep(dt) {
+  const p = E.p,
+    g = -GX;
+  if (E.pre > 0) {
+    E.pre -= RD;
+    look(p, g, 0, RD);
+    return;
+  }
+  const u = (E.t += dt) / T_AIR;
+  if (!E.pen) {
+    p.h = 0.68 * 4 * u * (1 - u);
+    leap(p, -1, dt);
+  }
+  look(p, g, 0, dt * 2);
+  if (E.t >= (E.fake ? 0.52 : 0.4)) {
+    const k = kp[0],
+      s = Math.random() < LV().aim ? (k.x > 0 ? -1 : 1) : k.x > 0 ? 1 : -1;
+    p.rel = 0.5;
+    const a = Math.random(),
+      ty =
+        kd() === 'gol' && O.tip ? [0, 0, 1, 2][O.tip] : k.d > 1.7 ? (a < 0.4 ? 2 : 0) : a < 0.16 ? 1 : a < 0.2 ? 2 : 0,
+      du =
+        (E.pen ? rnd(0.56, 0.65) : rnd(0.67, 0.79) * cl(Math.hypot(g - p.x, p.z) / 7.2, 0.92, 1.08)) *
+        (kd() === 'gol' ? [1.5, 1, 0.82][O.brz] : LV().du);
+    fire(
+      p,
+      V(
+        g,
+        ty === 2 ? 1.5 : ty === 1 ? rnd(0.5, 1.2) : pick([rnd(0.2, 0.5), rnd(0.8, 1.2), rnd(1.45, 1.85)]),
+        s * rnd(0.45 + (LV().aim - 0.6) * 1.5, 1.3) * (ty === 2 ? 0.6 : 1),
+      ),
+      0,
+      du * [1, 1.12, 1.55][ty],
+      ty,
+    );
+    E = null;
+  }
+}
+const hand = (p) => {
+  p.c.g.updateMatrixWorld();
+  return p.c.g.localToWorld(p.c.j.rh.clone().add(V(0, 0.13, 0.07)));
+};
+function fire(p, to, v, dur, type = 0) {
+  p.db = 0;
+  const a = hand(p),
+    s = Math.sign(to.x),
+    k = kp[p.t ? 0 : 1],
+    f = { a, to, s, type, t: 0, u: 0, by: p, dur: dur || a.distanceTo(to) / v };
+  cross(f, k);
+  f.kmh = Math.round((a.distanceTo(to) / f.dur) * (p.t ? 7.4 : 4.6) * rnd(0.95, 1.05));
+  add(p, 's');
+  shotBy = {
+    p,
+    kmh: f.kmh,
+    t: time,
+    as: lastP && lastP.b === p && lastP.a.t === p.t && time - lastP.t < 7 ? lastP.a : null,
+  };
+  B.f = f;
+  B.mode = 'shot';
+  B.kd = false;
+  thud(170, 0.6, 0.4);
+  tr.forEach((m) => {
+    m.visible = true;
+    m.position.copy(a);
+  });
+  if (!calm) shake = 0.06;
+}
+function at(f, u, o) {
+  const y =
+    f.type === 1
+      ? u < 0.68
+        ? lerp(f.a.y, 0.12, u / 0.68)
+        : lerp(0.12, f.to.y, (u - 0.68) / 0.32)
+      : lerp(f.a.y, f.to.y, u) + (f.type === 2 ? 7.4 : 0.35) * u * (1 - u);
+  return o.set(lerp(f.a.x, f.to.x, u), y, lerp(f.a.z, f.to.z, u));
+}
+function touches(k, z, y, r) {
+  const p = { z, y };
+  if (Math.abs(z - k.b) < 0.25 && y < 1.74) return true;
+  const ay = cl(k.y, 0.7, 1.35),
+    dz = k.x - k.b,
+    dy = k.y - ay,
+    t = cl(((p.z - k.b) * dz + (p.y - ay) * dy) / (dz * dz + dy * dy || 1), 0, 1);
+  return Math.hypot(p.z - k.x, p.y - k.y) < r || Math.hypot(p.z - k.b - dz * t, p.y - ay - dy * t) < 0.18;
+}
+function free(vx, vy, vz) {
+  B.mode = 'free';
+  B.t = 0;
+  B.v.set(vx, vy, vz);
+  B.f = null;
+  hold = 0.45;
+}
