@@ -705,7 +705,7 @@ function pose(c, o) {
     t.rh.set(-0.24, 0.95, 0.12);
   }
 }
-function keep(c, lx, ly, lb) {
+function keep(c, lx, ly, lb, le = 0, ls = 1, lf = 0.4) {
   const t = c.t,
     dx = lx - lb,
     s = dx >= 0 ? 1 : -1,
@@ -721,6 +721,19 @@ function keep(c, lx, ly, lb) {
   t[o + 'h'].set(lerp(dx - s * 0.2, -s * 0.62, far), lerp(ly + 0.04, 1.4, far), 0.18);
   t[n + 'f'].set(lerp(s * 0.27, dx, far * low), lerp(0.08, Math.max(0.08, ly - 0.08), far * low) + hi * 0.2, 0.02);
   t[o + 'f'].set(-s * (0.27 + low * 0.25), 0.08 + hi * 0.16, 0);
+  if (le > 0) {
+    // ispružena noga: kukovi se spuste i pomaknu za njom, druga noga ostane oslonac
+    const a = ls > 0 ? 'l' : 'r',
+      b = ls > 0 ? 'r' : 'l';
+    t.pel.x = lerp(t.pel.x, ls * 0.16, le);
+    t.pel.y = lerp(t.pel.y, 0.62, le);
+    t.che.x = lerp(t.che.x, ls * 0.1, le);
+    t.che.y = lerp(t.che.y, 1.12, le);
+    t.hed.x = lerp(t.hed.x, ls * 0.12, le);
+    t.hed.y = lerp(t.hed.y, 1.44, le);
+    t[a + 'f'].lerp(V(ls * 1.08, lf, 0.1), le);
+    t[b + 'f'].lerp(V(-ls * 0.34, 0.08, 0), le);
+  }
 }
 const KIT = [
     {
@@ -991,6 +1004,7 @@ const covF = od(new THREE.CircleGeometry(1, 36), 0xffffff, 0.16),
   lastR = od(new THREE.RingGeometry(0.12, 0.2, 30), 0xff2a3a, 1);
 const catR = od(new THREE.RingGeometry(0.84, 1, 30), 0xffffff, 0.6),
   catF = od(new THREE.CircleGeometry(1, 30), 0x3dff7c, 0.85);
+const legM = od(new THREE.CircleGeometry(1, 30), 0x3dff7c, 0.3);
 const rSp = ring(0.42, 0.42, 0x3dff7c);
 const ballM = new THREE.Mesh(ballG, new THREE.MeshLambertMaterial({ map: ballT }));
 ballM.castShadow = true;

@@ -87,12 +87,19 @@ function loose(dt) {
 }
 function botPiv(p, dt) {
   const s = dir(1),
-    o = near(field(0), p);
-  run(p, s * (GX - arcX(p.z)), p.z + (d2(o, p) < 1.3 ? (p.z > o.z ? 1 : -1) * 0.8 : 0), 2.6 * LV().sp, dt);
+    o = near(field(0), p),
+    close = Math.hypot(p.x - s * GX, p.z) < 6.6;
+  run(
+    p,
+    s * (GX - arcX(p.z)),
+    p.z + (d2(o, p) < 1.3 ? (p.z > o.z ? 1 : -1) * 0.8 : 0),
+    (close ? 2.6 : 3.9) * LV().sp,
+    dt,
+  );
   p.think -= dt;
   if (p.think <= 0) {
     p.think = LV().th;
-    if (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2) return botShot(p);
+    if (close && (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2)) return botShot(p);
     const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.7);
     if (ms.length) pass(p, pick(ms));
   }

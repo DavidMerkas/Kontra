@@ -19,7 +19,7 @@ Rukometna igra za mobitel i računalo: 4 na 4 s golmanima, protiv botova. Trči,
 | Varka | Varka kad pozeleni | R |
 | Šut | Šut, pa tap u kut gola | miš |
 | Obrana | Kontakt kad krug pozeleni | miš |
-| Golman | gljivica vodi ruke, Izađi | miš |
+| Golman | gljivica vodi ruke, trzaj u stranu = noga, Izađi | miš |
 
 Tutorial u igri prolazi sve to korak po korak.
 
@@ -43,7 +43,8 @@ Otvori `index.html` u pregledniku. Nema instalacije ni builda.
 | `js/botovi.js` | odluke botova i pivot |
 | `js/sut.js` | tvoj šut |
 | `js/golmani.js` | oba golmana |
-| `js/lopta.js` | vođenje, let, obrane i golovi |
+| `js/lopta.js` | **fizika lopte**, stative, aut, obrane i golovi |
+| `js/mreza.js` | mreža gola koja se njiše |
 | `js/utakmica.js` | sat, sedmerci, statistika |
 | `js/tutorial.js` | tutorial i vježbanje |
 | `js/kamera.js` | kamera i usporena snimka |

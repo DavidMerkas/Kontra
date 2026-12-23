@@ -9,6 +9,7 @@ const FILES = [
   'js/aplikacija.js',
   'ikone/ikona-192.png',
   'js/teren.js',
+  'js/mreza.js',
   'js/likovi.js',
   'js/zvuk.js',
   'js/stanje.js',

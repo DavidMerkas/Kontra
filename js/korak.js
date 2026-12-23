@@ -15,7 +15,9 @@ function step(rdt) {
     }
     drawStick();
   }
-  let dt = rdt * (S ? T_S : E ? (E.pre > 0 ? 0.05 : 0.36) : hold > 0.25 && !dead ? 0.6 : 1);
+  let dt =
+    rdt *
+    (S ? T_S : E ? (E.pre > 0 ? 0.05 : 0.36) : (hold > 0.25 && !dead) || (B.mode === 'shot' && !B.f.by.t) ? 0.6 : 1);
   if (stopF > 0) {
     stopF -= rdt;
     dt = rdt * 0.03;
@@ -58,7 +60,8 @@ function step(rdt) {
       }
     } else if (stopT > 0) {
       stopT -= rdt;
-      for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
+      if (AUT) autRun(dt);
+      else for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
       if (stopT <= 0) {
         const f = after;
         after = null;
@@ -207,7 +210,7 @@ function step(rdt) {
   }
   keepers(dt, rdt);
   if (on || true) ball(dt);
-  netStep(dt);
+  netStep(dt, null);
   if (B.mode !== 'shot' && !S && !E && !PEN && mode === 'igra' && !SO && view !== 'side') {
     hold -= rdt;
     if (hold <= 0 && !dead) {
@@ -224,7 +227,7 @@ function step(rdt) {
   ballS.position.set(B.p.x, 0.02, B.p.z);
   ballS.scale.setScalar(1 / (1 + B.p.y * 0.25));
   $('tip').classList.toggle('up', view === 'gk');
-  const side = on && view === 'side' && !dead;
+  const side = on && view === 'side' && !dead && !AUT;
   rT.visible = !!TU && on && ST[TU.i].f === 'run' && !TU.done;
   if (rT.visible) {
     rT.position.set(5, 0.03, -2);
@@ -352,6 +355,14 @@ function step(rdt) {
       m.position.copy(covR.position);
       m.rotation.y = covR.rotation.y;
       m.scale.setScalar(LV().ca);
+    }
+    const le = legE(k);
+    legM.visible = !!g && le > 0.3;
+    if (legM.visible) {
+      const z = k.b + k.ls * 1.05;
+      legM.position.set(k.px + k.vx * z + k.ux * 0.1, k.ly, k.pz + k.vz * z + k.uz * 0.1);
+      legM.rotation.y = covR.rotation.y;
+      legM.scale.setScalar(0.27 * le);
     }
     cnt.visible = !!E;
     if (E) {

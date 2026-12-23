@@ -68,6 +68,7 @@ function pass(a, b) {
   B.to = b;
   B.seen = new Set();
   B.from = a;
+  B.lt = a.t;
   thud(180, 0.25, 0.2);
   if (b.t === 0 && !b.gk) ctrl = b;
 }

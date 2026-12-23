@@ -123,9 +123,9 @@ function replay() {
   $('call').className = '';
   $('rn').textContent = nameOf(q.p) + ', ' + q.kmh + ' km/h';
   wipe();
-  for (const m of [rMe, ...rMt, rC, rPr, rSp, rT, aim, aim.d, ...ZN, covF, covR, catR, catF, cnt, lastR, ...conf])
+  for (const m of [rMe, ...rMt, rC, rPr, rSp, rT, aim, aim.d, ...ZN, covF, covR, catR, catF, legM, cnt, lastR, ...conf])
     m.visible = false;
-  last3 = bul = null;
+  last3 = null;
   shake = 0;
   sweep(400, 1500, 0.4);
 }
@@ -181,7 +181,7 @@ function replayStep(dt) {
   rBall(q.t, ballM.position);
   const w = ballM.position,
     fl = q.t > q.t0 && q.t < goalT;
-  ballM.rotation.z -= dt * sp * (fl ? 22 : 5);
+  spin(q.s, 0, fl ? -1.9 : 0.3, dt * sp);
   ballS.position.set(w.x, 0.02, w.z);
   ballS.scale.setScalar(1 / (1 + w.y * 0.25));
   tr.forEach((m, i) => {
@@ -190,11 +190,10 @@ function replayStep(dt) {
   });
   if (!q.n && Math.abs(w.x) > GX + 0.7) {
     q.n = 1;
-    bul = { s: q.s, z: w.z, y: w.y, t: 0 };
     thud(90, 0.6, 0.6);
     cheer = q.p.t ? 0.3 : 1;
   }
-  netStep(dt * 0.45);
+  netStep(dt * sp, w);
   const s = q.s,
     u = q.r,
     as = innerWidth / innerHeight,

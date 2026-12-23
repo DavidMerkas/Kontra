@@ -359,7 +359,10 @@ function how() {
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
           ['Obrana', 'Priđi sprijeda i stisni Kontakt kad krug pozeleni. S leđa je faul'],
-          ['Golman', 'Lijeva gljivica vodi ruke. Točno na loptu je hvatanje i odmah dodaje. Drži Izađi da istrčiš van'],
+          [
+            'Golman',
+            'Gljivica vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Izađi zatvara kut',
+          ],
         ]
       : [
           ['Trči i dodaj', 'WASD ili strelice, E dodaje. Zeleni krug oko suigrača znači čist put'],
@@ -369,7 +372,7 @@ function how() {
           ['Obrana', 'Priđi sprijeda i klikni kad krug pozeleni. S leđa je faul. Q mijenja igrača'],
           [
             'Golman',
-            'Mišem vodi ruke. Točno na loptu je hvatanje i odmah dodaje. Drži klik ili razmaknicu da istrčiš van',
+            'Miš vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Drži klik da istrčiš van',
           ],
         ]
   )
@@ -611,6 +614,12 @@ function frame(n) {
   requestAnimationFrame(frame);
 }
 window.kontra = {
+  legE,
+  nets,
+  throwIn,
+  get AUT() {
+    return AUT;
+  },
   feint,
   vkFor,
   vkOk,

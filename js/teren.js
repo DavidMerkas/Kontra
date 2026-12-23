@@ -93,7 +93,8 @@ const blobT = tex(64, 64, (g) => {
   g.fillRect(0, 0, 64, 64);
 });
 const sph = new THREE.SphereGeometry(1, 16, 12),
-  ballG = new THREE.SphereGeometry(0.115, 24, 18);
+  BR = 0.115,
+  ballG = new THREE.SphereGeometry(BR, 24, 18);
 
 // teren
 {
@@ -169,13 +170,6 @@ const sph = new THREE.SphereGeometry(1, 16, 12),
   scene.add(u);
 }
 // golovi
-const netT = tex(64, 64, (g) => {
-  g.strokeStyle = '#a9b8e0';
-  g.lineWidth = 9;
-  g.strokeRect(0, 0, 64, 64);
-});
-netT.wrapS = netT.wrapT = THREE.RepeatWrapping;
-const nets = {};
 for (const s of [1, -1]) {
   const x = s * GX,
     pt = tex(16, 160, (g) => {
@@ -196,37 +190,6 @@ for (const s of [1, -1]) {
   post(2.05, x, 1.02, -1.55);
   post(2.05, x, 1.02, 1.55);
   post(3.2, x, 2.05, 0, Math.PI / 2);
-  const net = (w, h, p, r, a = 1, b = 1) => {
-    const t = netT.clone();
-    t.needsUpdate = true;
-    t.repeat.set(w * 5, h * 5);
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h, a, b),
-      new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.42, side: 2, depthWrite: false }),
-    );
-    m.position.set(...p);
-    m.rotation.set(...r);
-    scene.add(m);
-    return m;
-  };
-  nets[s] = net(3.1, 2.05, [x + s, 1.02, 0], [0, (s * Math.PI) / 2, 0], 20, 14);
-  net(1, 2.05, [x + s * 0.5, 1.02, -1.55], [0, 0, 0]);
-  net(1, 2.05, [x + s * 0.5, 1.02, 1.55], [0, 0, 0]);
-  net(1, 3.1, [x + s * 0.5, 2.05, 0], [Math.PI / 2, 0, 0]);
-}
-let bul = null;
-function netStep(dt) {
-  if (!bul) return;
-  bul.t += dt;
-  const p = nets[bul.s].geometry.attributes.position,
-    k = bul.t > 1.5 ? 0 : 0.5 * Math.exp(-bul.t * 2.6) * Math.cos(bul.t * 13);
-  for (let i = 0; i < p.count; i++) {
-    const dx = p.getX(i) + bul.s * bul.z,
-      dy = p.getY(i) + 1.02 - bul.y;
-    p.setZ(i, k * Math.exp(-(dx * dx + dy * dy) * 2));
-  }
-  p.needsUpdate = true;
-  if (bul.t > 1.5) bul = null;
 }
 // publika: plošne siluete
 let fans;

@@ -361,6 +361,8 @@ function botShot(p, pen) {
       $('call').classList.add('l');
     }
   }
+  if (!pen && tips.gk > 1 && !(E.zi && Math.abs(p.z) < 4))
+    tip('leg', (touch ? 'Trzni gljivicu' : 'Trzni mišem') + ' naglo u stranu i golman izbaci nogu', 4);
   tip(
     E.zi ? 'iz' : 'gk',
     E.zi && Math.abs(p.z) < 4
@@ -419,7 +421,17 @@ function fire(p, to, v, dur, type = 0) {
   const a = hand(p),
     s = Math.sign(to.x),
     k = kp[p.t ? 0 : 1],
-    f = { a, to, s, type, t: 0, u: 0, by: p, dur: dur || a.distanceTo(to) / v };
+    f = {
+      a,
+      to,
+      s,
+      type,
+      t: 0,
+      u: 0,
+      by: p,
+      dur: dur || (type === 2 ? 0.8 + a.distanceTo(to) * 0.028 : a.distanceTo(to) / v),
+      cv: type ? 0 : rnd(-0.3, 0.3),
+    };
   cross(f, k);
   f.kmh = Math.round((a.distanceTo(to) / f.dur) * (p.t ? 7.4 : 4.6) * rnd(0.95, 1.05));
   add(p, 's');
@@ -432,6 +444,7 @@ function fire(p, to, v, dur, type = 0) {
   B.f = f;
   B.mode = 'shot';
   B.kd = false;
+  B.lt = p.t;
   thud(170, 0.6, 0.4);
   tr.forEach((m) => {
     m.visible = true;
@@ -439,15 +452,28 @@ function fire(p, to, v, dur, type = 0) {
   });
   if (!calm) shake = 0.06;
 }
+// Putanja šuta: otpor zraka usporava loptu, a gravitacija je spušta. Isti račun vrijedi za sva tri šuta.
+const DRAG = 0.22,
+  ease_ = (u) => (1 - Math.exp(-DRAG * u)) / (1 - Math.exp(-DRAG)),
+  unease = (q) => -Math.log(1 - q * (1 - Math.exp(-DRAG))) / DRAG,
+  UB = 0.66; // dio puta do odskoka kod šuta od poda
 function at(f, u, o) {
-  const y =
-    f.type === 1
-      ? u < 0.68
-        ? lerp(f.a.y, 0.12, u / 0.68)
-        : lerp(0.12, f.to.y, (u - 0.68) / 0.32)
-      : lerp(f.a.y, f.to.y, u) + (f.type === 2 ? 7.4 : 0.35) * u * (1 - u);
-  return o.set(lerp(f.a.x, f.to.x, u), y, lerp(f.a.z, f.to.z, u));
+  const w = ease_(u),
+    g = 4.9 * f.dur * f.dur;
+  let y;
+  if (f.type === 1) {
+    const q = u < UB ? u / UB : (u - UB) / (1 - UB),
+      l = u < UB ? UB : 1 - UB;
+    y = (u < UB ? lerp(f.a.y, BR, q) : lerp(BR, f.to.y, q)) + g * l * l * q * (1 - q);
+  } else y = lerp(f.a.y, f.to.y, u) + g * u * (1 - u);
+  return o.set(lerp(f.a.x, f.to.x, w), y, lerp(f.a.z, f.to.z, w) + (f.cv || 0) * u * (1 - u));
 }
+const velAt = (f, u) => {
+  const e = 0.01,
+    a = at(f, u - e, V(0, 0, 0)),
+    b = at(f, u, V(0, 0, 0));
+  return b.sub(a).multiplyScalar(1 / (e * f.dur));
+};
 function touches(k, z, y, r) {
   const p = { z, y };
   if (Math.abs(z - k.b) < 0.25 && y < 1.74) return true;
@@ -462,5 +488,6 @@ function free(vx, vy, vz) {
   B.t = 0;
   B.v.set(vx, vy, vz);
   B.f = null;
+  B.live = null;
   hold = 0.45;
 }

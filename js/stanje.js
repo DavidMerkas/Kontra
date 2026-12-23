@@ -18,7 +18,7 @@ const DF = [
       as: 0.38,
       rd: 0.6,
       q: 0.2,
-      pv: 0.1,
+      pv: 0.2,
       ip: 0.55,
     },
     {
@@ -34,8 +34,8 @@ const DF = [
       ca: 0.15,
       as: 0.28,
       rd: 1.1,
-      q: 0.31,
-      pv: 0.14,
+      q: 0.4,
+      pv: 0.28,
       ip: 0.78,
     },
     {
@@ -52,7 +52,7 @@ const DF = [
       as: 0.1,
       rd: 1.8,
       q: 0.5,
-      pv: 0.19,
+      pv: 0.32,
       ip: 0.9,
     },
   ],
@@ -121,7 +121,8 @@ let on = false,
   PEN = null,
   stopT = 0,
   after = null,
-  duelCd = 0;
+  duelCd = 0,
+  AUT = null;
 const buzz = (n) => {
   try {
     navigator.vibrate && navigator.vibrate(n);
@@ -133,6 +134,10 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
   NIL = { x: 99, z: 99, vx: 0, vz: 0, stun: 1 },
   near = (l, o) => (l.length ? l.reduce((a, p) => (d2(p, o) < d2(a, o) ? p : a)) : NIL);
 function give(p, s = 0.7) {
+  const g = V(p.x, 1.1, p.z).distanceTo(B.p);
+  B.gp = g > 0.15 && g < 2.2 ? B.p.clone() : null; // lopta doklizi u ruku umjesto da preskoči
+  B.lt = p.t;
+  AUT = null;
   B.mode = 'held';
   B.by = p;
   B.t = 0;
@@ -167,6 +172,7 @@ function kick(t) {
   });
   S = E = PEN = null;
   stopT = 0;
+  after = null;
   B.f = null;
   dead = 0;
   view = 'side';
