@@ -489,7 +489,15 @@ function begin(m) {
   SO = null;
   M =
     mode === 'igra'
-      ? { h: 1, t: HALF, po: [0, 0], fast: 0, ct: 0, P: all.map(() => ({ g: 0, s: 0, a: 0, st: 0, sv: 0 })) }
+      ? {
+          h: 1,
+          t: HALF,
+          po: [0, 0],
+          fo: [0, 0],
+          fast: 0,
+          ct: 0,
+          P: all.map(() => ({ g: 0, s: 0, a: 0, st: 0, sv: 0 })),
+        }
       : null;
   $('end').hidden = true;
   clockUi();

@@ -261,18 +261,27 @@ function ball(dt) {
       const o = near(field(1 - p.t), p);
       const fr = front(o, p),
         db = drib(p);
+      if (p.t === 0 && mode === 'igra') {
+        tackle(o, p, dt);
+        if (B.mode !== 'held' || B.by !== p || stopT > 0) return;
+      }
       if (safe <= 0 && d2(o, p) < 1.02 && !(o.stun > 0)) {
         if (p.t) {
           if (fr) press += dt / 1.5;
           if (press >= 1) steal(o, p);
         } else if (!db && p.piv) {
           press += dt / (1.15 * LV().pr);
-          if (press >= 1) steal(o, p);
-        } else if (!db) press = Math.max(0, Math.min(press, 0.7) - dt * 0.3);
-        else {
-          press += dt / ((fr ? 1.05 : 2.6) * LV().pr);
+          if (press >= 1) Math.random() < 0.4 ? foul(o, p) : steal(o, p);
+        } else if (!db) {
+          // stojiš s loptom u ruci: branič te uhvati i zaustavi prekršajem
+          press += dt / (1.7 * LV().pr);
+          if (press >= 1) foul(o, p);
+        } else {
+          const was = press;
+          press += dt / ((fr ? 1.05 : 1.5) * LV().pr);
           if (press >= 1) {
-            if (!fr) foul(o, p);
+            // s leđa je uvijek faul, a sprijeda branič ponekad pogriješi
+            if (!fr || (was < 1 && Math.random() < 0.38)) foul(o, p);
             else {
               press = 1;
               if (lowAt(p.dt)) steal(o, p);

@@ -20,6 +20,7 @@ const DF = [
       q: 0.2,
       pv: 0.2,
       ip: 0.55,
+      ta: 0.7,
     },
     {
       sp: 1.04,
@@ -37,6 +38,7 @@ const DF = [
       q: 0.4,
       pv: 0.28,
       ip: 0.78,
+      ta: 1.1,
     },
     {
       sp: 1.13,
@@ -54,6 +56,7 @@ const DF = [
       q: 0.5,
       pv: 0.32,
       ip: 0.9,
+      ta: 1.4,
     },
   ],
   DV = {
@@ -72,6 +75,7 @@ const DF = [
     q: 0.24,
     pv: 0.2,
     ip: 0.6,
+    ta: 0,
   },
   LN = ['Lako', 'Normalno', 'Teško'];
 const mem = (k, d) => {
@@ -122,7 +126,8 @@ let on = false,
   stopT = 0,
   after = null,
   duelCd = 0,
-  AUT = null;
+  AUT = null,
+  TK = null;
 const buzz = (n) => {
   try {
     navigator.vibrate && navigator.vibrate(n);
@@ -138,6 +143,7 @@ function give(p, s = 0.7) {
   B.gp = g > 0.15 && g < 2.2 ? B.p.clone() : null; // lopta doklizi u ruku umjesto da preskoči
   B.lt = p.t;
   AUT = null;
+  TK = null;
   B.mode = 'held';
   B.by = p;
   B.t = 0;

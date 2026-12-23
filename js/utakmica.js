@@ -109,6 +109,7 @@ function finish() {
       ['Obrane golmana', sumP(0, 'sv'), sumP(1, 'sv')],
       ['Osvojene lopte', sumP(0, 'st'), sumP(1, 'st')],
       ['Posjed lopte', po, 100 - po, '%'],
+      ['Prekršaji', M.fo[0], M.fo[1]],
     ]
       .map(([n, a, b, u = '']) => {
         const q = a + b ? (a / (a + b)) * 100 : 50;

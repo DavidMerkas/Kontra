@@ -92,6 +92,9 @@ function step(rdt) {
       else if (E) botShotStep(dt);
       if (B.mode === 'free') {
         loose(dt);
+      } else if ((S && S.pen) || (E && E.pen) || (B.mode === 'shot' && B.f.pen)) {
+        // sedmerac: svi osim šutera i golmana miruju
+        for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
       } else {
         attackers(poss, dt);
         defenders(1 - poss, dt);
@@ -151,7 +154,7 @@ function step(rdt) {
       p.h = Math.max(0, p.h - dt * 2.6);
     }
     // blok skače uz šutera
-    if (sh && p.t !== sh.p.t) {
+    if (sh && !sh.pen && p.t !== sh.p.t) {
       const g = dir(sh.p.t) * GX;
       if (d2(p, sh.p) < 3.2 && Math.abs(p.x - g) < Math.abs(sh.p.x - g)) {
         o.up = 1;
@@ -163,7 +166,7 @@ function step(rdt) {
       else if (poss !== p.t || B.mode === 'free' || (p.piv && !has && d2(p, B.p) < 12)) look(p, B.p.x, B.p.z, dt);
       else if (v > 0.6) look(p, p.x + p.vx, p.z + p.vz, dt);
       else look(p, dir(p.t) * GX, 0, dt);
-      if (poss !== p.t && d2(p, B.p) < 1.9 && !p.mood) o.up = 1;
+      if (poss !== p.t && d2(p, B.p) < 1.9 && !p.mood && !PEN && !(sh && sh.pen)) o.up = 1;
     }
     if (v > 0.5 && !p.h) {
       p.ph += v * dt * 3.4;

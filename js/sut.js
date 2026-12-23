@@ -96,7 +96,8 @@ function shotStep(dt) {
   if (!S.pen && mode === 'igra' && S.t > 0.22 && !S.chk) {
     S.chk = 1;
     const o = near(field(1), p);
-    if (d2(o, p) < 0.95 && !front(o, p)) {
+    // sudac pusti prednost, osim kad te branič s leđa sruši u čistom ziceru
+    if (d2(o, p) < 0.85 && behind(o, p) && clearShot(o, p) && Math.random() < 0.5) {
       S = null;
       p.h = 0;
       hold = 0;

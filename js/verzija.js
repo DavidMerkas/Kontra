@@ -1,6 +1,7 @@
 // Verzija igre. Kod svake izmjene dodaj novi redak na vrh, a izbornik ga sam prikaže.
 
 const VERZIJE = [
+  ['1.3', '23. 12. 2026.', 'Sedmerac samo za srušeni zicer, protivnici sad rade faulove, nema bloka na sedmercu'],
   ['1.2', '23. 12. 2026.', 'Verzija u izborniku i popis novosti'],
   ['1.1', '23. 12. 2026.', 'Prava fizika lopte i mreže, aut, golmanova noga, botovi više ne pucaju s gola na gol'],
   ['1.0', '23. 12. 2026.', 'Prva verzija na GitHubu: pivot, varka, težine, usporene snimke, statistika'],

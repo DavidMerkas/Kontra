@@ -409,6 +409,7 @@ function botShotStep(dt) {
       du * [1, 1.12, 1.55][ty],
       ty,
     );
+    B.f.pen = E.pen;
     E = null;
   }
 }
