@@ -32,6 +32,7 @@ function attackers(t, dt) {
       continue;
     }
     if ((S && S.p === p) || (E && E.p === p)) continue;
+    if (playMove(p, t, dt)) continue;
     if (p.piv) {
       pivot(p, s, t, dt);
       continue;
@@ -43,16 +44,56 @@ function attackers(t, dt) {
     run(p, x, z, t ? 4.3 * LV().sp : 4.3, dt);
   }
 }
+// Pomaganje: kad je branič prevaren, susjed uskoči pred loptu, a prevareni preuzme njegovog igrača.
+const HLP = [null, null];
+function helper(t, dt) {
+  const own = -dir(t),
+    h = B.mode === 'held' && B.by.t !== t && !B.by.gk ? B.by : null;
+  let q = HLP[t];
+  if (!h || (q && q.h !== h) || Math.hypot(h.x - own * GX, h.z) > 9.2) return (HLP[t] = null);
+  const G = { x: own * GX, z: 0 },
+    gd = d2(h, G),
+    l = field(t),
+    mk = l.find((p) => marks(p, t) === h),
+    past = !mk || mk.stun > 0 || mk.block > 0 || (d2(mk, G) > gd + 0.25 && d2(mk, h) > 0.8);
+  if (!q) {
+    if (!past) return null;
+    q = HLP[t] = { h, mk, w: t ? LV().hp : 0.35, p: null, t: 0 };
+  }
+  if (q.p) {
+    q.t += dt;
+    if (q.t > 3 || q.p.stun > 0) return (HLP[t] = null);
+    return q;
+  }
+  if (!past) return (HLP[t] = null);
+  q.w -= dt;
+  if (q.w <= 0) {
+    const k = { x: h.x + ((G.x - h.x) / gd) * 1.3, z: h.z - (h.z / gd) * 1.3 };
+    const c = l.filter((p) => p !== mk && !(p.stun > 0) && !(p.block > 0) && !(p === ctrl && t === 0));
+    if (c.length) {
+      q.p = c.reduce((a, b) =>
+        d2(b, k) + (marks(b, t).piv ? 1.2 : 0) < d2(a, k) + (marks(a, t).piv ? 1.2 : 0) ? b : a,
+      );
+      q.m = marks(q.p, t);
+    }
+  }
+  return q;
+}
+const marks = (p, t) => {
+  const m = T[1 - t][p.piv ? 3 : p.lane + 1];
+  return m.out > 0 ? near(field(1 - t), p) : m;
+};
 function defenders(t, dt) {
   const own = -dir(t),
-    bx = B.p.x;
+    q = helper(t, dt);
   for (const p of field(t)) {
     if (p === ctrl && t === 0 && (inp.x || inp.z) && !S && !E) {
       go(p, inp.x, inp.z, 4.9, dt);
       continue;
     }
-    let m = T[1 - t][p.piv ? 3 : p.lane + 1];
-    if (m.out > 0) m = near(field(1 - t), p);
+    if (playDef(p, t, dt)) continue;
+    let m = marks(p, t);
+    if (q && q.p) m = p === q.p ? q.h : p === q.mk ? q.m : m;
     const hb = B.mode === 'held' && B.by === m,
       gd = Math.hypot(m.x - own * GX, m.z);
     const k = hb ? 0.75 : 1.5;
@@ -72,7 +113,7 @@ function defenders(t, dt) {
       run(p, x, z, (t ? 4 : 3.3) * (t ? LV().sp : 1), dt);
       continue;
     }
-    run(p, x, z, (hb ? 3.75 : 3.9) * (t ? LV().sp : 1), dt);
+    run(p, x, z, (hb ? (q && q.p === p ? 4.7 : 3.75) : 3.9) * (t ? LV().sp : 1), dt);
   }
 }
 function loose(dt) {
@@ -105,6 +146,7 @@ function botPiv(p, dt) {
   }
 }
 function botBall(p, dt) {
+  if (botPlay(p, dt)) return;
   if (p.piv) return botPiv(p, dt);
   const s = dir(1),
     gd = Math.hypot(p.x - s * GX, p.z),

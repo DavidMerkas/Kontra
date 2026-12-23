@@ -14,6 +14,24 @@ function camera(k, rdt = 0) {
     p = V(Math.sin(a) * 1.5 - 1, 3.4, 9.5);
     t = V(as > 1 ? 1.4 : 3, 1.1, 0);
     f = fv(34, 0.34);
+  } else if (CEL && CEL.t > CELD) {
+    // televizijski kadar strijelca, sprijeda i nisko
+    const o = CEL.p,
+      a = o.yaw + 0.35,
+      u = CEL.t - CELD;
+    if (!CEL.cut) {
+      CEL.cut = 1;
+      k = 1;
+    } else k = 1 - Math.exp(-7 * rdt);
+    p = V(o.x + Math.sin(a) * (4 + u * 0.5), 1.35, o.z + Math.cos(a) * (4 + u * 0.5));
+    t = V(o.x, 1.05 + o.h * 0.5, o.z);
+    f = fv(38, 0.36);
+  } else if (GRB && view === 'side') {
+    // kod zaustavljanja kamera se približi
+    const v = GRB.v;
+    t = V(v.x + dir(v.t) * 0.6, 0.7, v.z * 0.6);
+    p = V(v.x - dir(v.t) * 2.6, 6.4, v.z * 0.6 + 8.6);
+    f = fv(31, 0.36);
   } else if (view === 'shoot') {
     const o = S ? S.p : B.f ? B.f.by : ctrl,
       x = o.x - GX,
@@ -40,7 +58,7 @@ function camera(k, rdt = 0) {
   } else {
     cdir = lerp(cdir, dir(poss), 1 - Math.exp(-2.2 * rdt));
     const x = cl(B.p.x * 0.8 + cdir * 2.4, -8.6, 8.6);
-    t = V(x, 0.2, 0.3);
+    t = V(x, 0.2, FT && FT.wait && !FT.t ? 1.7 : 0.3); // dok biraš akciju, teren se digne iznad kartica
     p = V(x - cdir * 4.2, 10.4, 13.6);
     f = fv(36, 0.42);
   }
@@ -62,7 +80,7 @@ function camera(k, rdt = 0) {
 /* ---------- usporena snimka ---------- */
 // Pamti zadnje ~3 s igre (položaj svakog zgloba i lopte), pa ih nakon gola vrti sporije iz druge kamere.
 const RN = 230,
-  RC = 39,
+  RC = 40,
   RS = 4 + 10 * RC,
   RB = new Float32Array(RN * RS);
 let rN = 0,
@@ -93,6 +111,7 @@ function rec() {
       RB[o++] = v.y;
       RB[o++] = v.z;
     }
+    RB[o++] = g.rotation.x;
   }
 }
 const rF = (i) => (i % RN) * RS,
@@ -199,6 +218,7 @@ function replayStep(dt) {
     if (d > 3.1416) d -= 6.2832;
     if (d < -3.1416) d += 6.2832;
     g.rotation.y = RB[x + 4] + d * k;
+    g.rotation.x = L(39);
     c.dr = RB[x + 5] > 0;
     c.sh.position.set(L(1), 0.015, L(3));
     J.forEach((n, m) => c.j[n].set(L(6 + m * 3), L(7 + m * 3), L(8 + m * 3)));

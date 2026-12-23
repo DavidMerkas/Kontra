@@ -27,7 +27,7 @@ function clockUi() {
 }
 function matchStep(dt) {
   clockUi();
-  if (SO || dead > 0 || stopT > 0 || PEN) return;
+  if (SO || dead > 0 || stopT > 0 || PEN || (FT && FT.wait)) return;
   M.po[poss] += dt;
   if (M.t > 0) {
     M.t -= dt;
@@ -259,5 +259,42 @@ function siren() {
     o.connect(g);
     o.start(t);
     o.stop(t + 1);
+  }
+}
+
+/* ---------- slavlje ---------- */
+const CELD = 0.75; // prvo se vidi lopta u mreži, pa tek onda strijelac
+let CEL = null;
+function celStep(dt, rdt) {
+  const c = CEL,
+    p = c.p;
+  c.t += rdt;
+  const k = c.t - 0.3;
+  if (k < 0) go(p, 0, 0, 0, dt);
+  else if (c.k === 'klizi') {
+    look(p, p.x - 2.2, p.z + 9, dt * 1.4);
+    const v = 6.2 * Math.exp(-1.9 * Math.max(0, k - 0.15));
+    go(p, Math.sin(p.yaw), Math.cos(p.yaw), v, dt);
+  } else if (c.k === 'avion') {
+    p.yaw += rdt * 0.9 * (p.z > 0 ? 1 : -1);
+    if (k < 0.12) look(p, p.x - 5, p.z + 5, dt * 2);
+    go(p, Math.sin(p.yaw), Math.cos(p.yaw), 4.6, dt);
+  } else {
+    look(p, p.x - 2.5, p.z + 9, dt * 1.4);
+    go(p, 0, 0, 0, dt);
+    p.h = Math.abs(Math.sin(k * 7)) * 0.2;
+  }
+  // suigrači dotrče iza strijelca da ga ne zaklone, protivnici se razilaze
+  const fx = Math.sin(p.yaw),
+    fz = Math.cos(p.yaw);
+  for (const q of field(p.t))
+    if (q !== p) {
+      const w = q.piv ? 0.5 : q.lane * 1.3 || -0.5;
+      run(q, p.x - fx * 1.5 + fz * w, p.z - fz * 1.5 - fx * w, 4.4, dt);
+    }
+  for (const q of field(1 - p.t)) {
+    const d = d2(q, p) || 1;
+    if (d < 3.6) go(q, (q.x - p.x) / d, (q.z - p.z) / d, 2.6, dt);
+    else go(q, 0, 0, 0, dt);
   }
 }

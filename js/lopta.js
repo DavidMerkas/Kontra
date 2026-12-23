@@ -206,6 +206,10 @@ function goal(t, why) {
   $('call').textContent = good ? 'Gool!' : 'Gol za njih';
   goalBar(t, shotBy && shotBy.p.t === t ? shotBy.p : null, why);
   stopF = calm ? 0 : 0.1;
+  if (good && mode === 'igra' && !SO && shotBy && shotBy.p.t === 0 && !calm) {
+    CEL = { p: shotBy.p, k: pick(['klizi', 'avion', 'saka']), t: 0 };
+    dead = 2.15;
+  }
   cheer = good ? 1 : 0.3;
   field(t).forEach((p) => (p.mood = 'yay'));
   T[1 - t].forEach((p) => (p.mood = 'sad'));
@@ -224,7 +228,8 @@ function ball(dt) {
   B.t += dt;
   if (B.mode === 'held') {
     const p = B.by;
-    const dr = on && !p.gk && !S && !E && !PEN && !dead && !(stopT > 0) && Math.hypot(p.vx, p.vz) > 0.9;
+    const dr =
+      on && !p.gk && !S && !E && !PEN && !dead && !(stopT > 0) && !(FT && FT.wait) && Math.hypot(p.vx, p.vz) > 0.9;
     p.db = cl((p.db || 0) + (dr ? 6 : -8) * dt, 0, 1);
     const h0 = hand(p);
     if (p.db > 0) {
@@ -263,7 +268,7 @@ function ball(dt) {
           )[0];
         pass(p, m);
       }
-    } else if (!S && !E && !dead && !PEN && !(stopT > 0)) {
+    } else if (!S && !E && !dead && !PEN && !(stopT > 0) && !(FT && FT.wait)) {
       safe -= dt;
       const o = near(field(1 - p.t), p);
       const fr = front(o, p),

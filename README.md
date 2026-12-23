@@ -19,6 +19,7 @@ Pravilo za boje: **bijelo** si ti, **zeleno** znači sad, **crveno** je opasnost
 | Trčanje | lijeva gljivica | WASD ili strelice |
 | Dodavanje | Pas ili tap na suigrača | E |
 | Varka | Varka kad pozeleni | R |
+| Akcija nakon faula | tap na karticu | 1, 2, 3 |
 | Šut | Šut, pa tap u kut gola | miš |
 | Obrana | Kontakt kad krug pozeleni | miš |
 | Golman | gljivica vodi ruke, trzaj u stranu = noga, Izađi | miš |
@@ -43,6 +44,7 @@ Otvori `index.html` u pregledniku. Nema instalacije ni builda.
 | `js/kretanje.js` | trčanje i sudari |
 | `js/potezi.js` | varka, kontakt, prekršaji |
 | `js/botovi.js` | odluke botova i pivot |
+| `js/akcije.js` | zaustavljanje, slaganje ekipa, križanje, blok pivota, krilo |
 | `js/sut.js` | tvoj šut |
 | `js/golmani.js` | oba golmana |
 | `js/lopta.js` | **fizika lopte**, stative, aut, obrane i golovi |

@@ -1221,3 +1221,89 @@ h1 {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* izbor akcije kod slobodnog bacanja */
+#ak {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, 142px);
+  gap: 8px;
+  animation: akin 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes akin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 30px);
+  }
+}
+#ak .ab_ {
+  grid-column: 1/4;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(6, 13, 36, 0.6);
+  overflow: hidden;
+}
+#at {
+  display: block;
+  height: 100%;
+  background: var(--pap);
+  transform-origin: left;
+}
+#ak button {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: rgba(6, 13, 36, 0.88);
+  padding: 7px 6px 6px;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  touch-action: none;
+  transition: transform 0.12s;
+}
+#ak button:active,
+#ak button.on {
+  background: var(--pap);
+  color: var(--ink);
+  border-color: var(--pap);
+  transform: scale(1.04);
+}
+#ak svg {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-bottom: 5px;
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#ak .z {
+  stroke: currentColor;
+  opacity: 0.35;
+  stroke-width: 2;
+}
+#ak .o {
+  fill: currentColor;
+  opacity: 0.6;
+}
+#ak .m {
+  fill: var(--red);
+}
+#ak .p {
+  stroke: #26d968;
+}
+#ak .w {
+  stroke: currentColor;
+}
+@media (max-aspect-ratio: 1/1) {
+  #ak {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: calc(100vw - 24px);
+    bottom: 160px;
+  }
+  #ak button {
+    font-size: 17px;
+  }
+}

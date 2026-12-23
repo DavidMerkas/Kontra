@@ -8,6 +8,7 @@ const IC = {
     varka: '<path d="M5 21l5-6-6-5 9-7"/><path d="M8 3h5v5"/>',
     kont: '<path d="M12 21c-5-2-8-5-8-10V6l8-3 8 3v5c0 5-3 8-8 10z"/><path d="M8.5 11.5l2.5 2.5 4.5-5"/>',
     drugi: '<path d="M4 9h14l-4-4M20 15H6l4 4"/>',
+    kreni: '<path d="M7 4l13 8-13 8z"/>',
     van: '<path d="M12 21V6M5.5 12L12 5l6.5 7"/>',
   },
   lab = (e, i, t, s) => {
@@ -27,17 +28,26 @@ function ui(can) {
           : { run: '', pass: 'p', kont: 'D', vark: 'V' }[ST[TU.i].f]
         : canOut()
           ? 'e'
-          : !touch || dead || S || SO || (PEN && !PEN.p.t) || mode !== 'igra'
-            ? ''
-            : can
-              ? GX - B.by.x > 10
-                ? 'o'
-                : 'a'
-              : def
-                ? 'd'
-                : view === 'side'
-                  ? 'w'
-                  : '';
+          : FT && FT.wait
+            ? touch && !FT.t
+              ? 'k'
+              : ''
+            : !touch || dead || S || SO || GRB || (PEN && !PEN.p.t) || mode !== 'igra'
+              ? ''
+              : can
+                ? GX - B.by.x > 10
+                  ? 'o'
+                  : 'a'
+                : def
+                  ? 'd'
+                  : view === 'side'
+                    ? 'w'
+                    : '';
+  const ch = !!(on && FT && FT.wait && !FT.t && !paused);
+  if ($('ak').hidden === ch) {
+    $('ak').hidden = !ch;
+    document.querySelectorAll('[data-a]').forEach((b) => b.classList.remove('on'));
+  }
   if (m === uiK) return;
   uiK = m;
   const a = $('sh'),
@@ -47,17 +57,20 @@ function ui(can) {
   b.hidden = !'aodwp'.includes(m) || !m;
   if (m === 'd' || m === 'D') lab(a, 'kont', 'Kontakt');
   else if (m === 'e') lab(a, 'van', 'Izađi', touch ? 'drži' : 'drži klik');
+  else if (m === 'k') lab(a, 'kreni', 'Kreni');
   else lab(a, 'sut', 'Šut');
   m === 'd' ? lab(b, 'drugi', 'Drugi') : lab(b, 'pas', 'Pas');
   a.classList.toggle('off', m === 'o' || m === 'w');
   drawStick();
 }
 function act() {
+  if (FT && FT.wait) return choose(null);
   if (E || view === 'gk') return;
   if (poss === 1 && !S) contact();
   else tryShot();
 }
 function quick() {
+  if (FT && FT.wait) return choose(null);
   if (poss === 1) {
     const l = field(0).filter((p) => p !== ctrl);
     if (l.length && B.mode === 'held') {
@@ -144,6 +157,10 @@ cv.addEventListener('pointerdown', (e) => {
   if (!on || paused || e.button) return;
   audio();
   if (RP) return;
+  if (CEL && dead > 0) {
+    dead = 0.01; // dodir preskače slavlje
+    return;
+  }
   if (e.pointerType === 'touch' && !touch) {
     touch = true;
     how();
@@ -322,6 +339,7 @@ addEventListener('keydown', (e) => {
     inp.shoot = true;
     act();
   }
+  if (FT && FT.wait && /^Digit[123]$/.test(e.code)) return choose(['kriz', 'blok', 'krilo'][e.code[5] - 1]);
   if (e.code === 'KeyR' && !e.repeat) feint();
   if ((e.code === 'KeyE' || e.code === 'KeyQ') && !e.repeat) quick();
 });
@@ -372,6 +390,7 @@ function how() {
           ['Varka', 'Kad krug oko braniča pozeleni, prevari ga i prođi'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
+          ['Zaustave te', 'Odaberi akciju pa prati strelicu na podu. Kreni nastavlja bez akcije'],
           ['Obrana', 'Priđi sprijeda i stisni Kontakt kad krug pozeleni. S leđa je faul'],
           [
             'Golman',
@@ -384,6 +403,7 @@ function how() {
           ['Varka', 'Stisni R kad krug oko braniča pozeleni'],
           ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
           ['Šut', 'Klikni za skok pa klikni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
+          ['Zaustave te', 'Akciju biraš klikom ili tipkama 1, 2 i 3. Prati strelicu, razmaknica kreće odmah'],
           ['Obrana', 'Priđi sprijeda i klikni kad krug pozeleni. S leđa je faul. Q mijenja igrača'],
           [
             'Golman',
@@ -480,6 +500,8 @@ function quit() {
   $('pa').innerHTML = PS;
   $('gl').classList.remove('on');
   $('gb').hidden = true;
+  $('ak').hidden = true;
+  GRB = FT = CEL = null;
   $('hud').hidden = $('tu').hidden = $('end').hidden = true;
   $('menu').hidden = false;
   page('main');
@@ -655,6 +677,21 @@ function frame(n) {
   requestAnimationFrame(frame);
 }
 window.kontra = {
+  get FT() {
+    return FT;
+  },
+  get GRB() {
+    return GRB;
+  },
+  get CEL() {
+    return CEL;
+  },
+  get slowT() {
+    return slowT;
+  },
+  HLP,
+  choose,
+  foul,
   topY,
   legE,
   nets,

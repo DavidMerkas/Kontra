@@ -22,6 +22,10 @@ function step(rdt) {
     stopF -= rdt;
     dt = rdt * 0.03;
   }
+  if (slowT > 0) {
+    slowT -= rdt;
+    dt *= 0.35;
+  }
   time += dt;
   if (on) {
     if (inMatch()) {
@@ -53,14 +57,17 @@ function step(rdt) {
     }
     if (dead > 0) {
       dead -= rdt;
-      for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
+      if (CEL) celStep(dt, rdt);
+      else for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
       if (dead <= 0) {
+        CEL = null;
         SO ? soEnd() : mode === 'igra' ? (RQ && rN > 20 ? replay() : kick(next)) : drillEnd();
         return;
       }
     } else if (stopT > 0) {
       stopT -= rdt;
-      if (AUT) autRun(dt);
+      if (GRB) grabStep(dt, rdt);
+      else if (AUT) autRun(dt);
       else for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
       if (stopT <= 0) {
         const f = after;
@@ -69,6 +76,7 @@ function step(rdt) {
         if (!on) return;
       }
     } else if (mode !== 'igra') drillStep(dt, rdt);
+    else if (FT && FT.wait) setStep(dt, rdt);
     else if (PEN) {
       PEN.t += rdt;
       if (!PEN.p.t && PEN.t > 0.9) tryShot();
@@ -88,6 +96,7 @@ function step(rdt) {
       }
     } else {
       const h = B.mode === 'held' ? B.by : null;
+      ftStep(dt);
       if (S) shotStep(dt);
       else if (E) botShotStep(dt);
       if (B.mode === 'free') {
@@ -122,7 +131,7 @@ function step(rdt) {
         const a = fl[i],
           b = fl[j],
           d = d2(a, b) || 0.01;
-        if (d < 0.66 && !(a.h > 0) && !(b.h > 0)) {
+        if (d < 0.66 && !(a.h > 0) && !(b.h > 0) && !GRB && !(a.fall > 0) && !(b.fall > 0)) {
           const m = 0.66 - d,
             x = ((a.x - b.x) / d) * m,
             z = ((a.z - b.z) / d) * m,
@@ -162,7 +171,10 @@ function step(rdt) {
         look(p, sh.p.x, sh.p.z, dt);
       }
     } else if (!shooting && on) {
-      if (p.mood) look(p, p.x * 0.5, 9, dt);
+      if (GRB && (p === GRB.o || p === GRB.v));
+      else if (CEL && p === CEL.p);
+      else if (p.fall > 0);
+      else if (p.mood) look(p, p.x * 0.5, 9, dt);
       else if (poss !== p.t || B.mode === 'free' || (p.piv && !has && d2(p, B.p) < 12)) look(p, B.p.x, B.p.z, dt);
       else if (v > 0.6) look(p, p.x + p.vx, p.z + p.vz, dt);
       else look(p, dir(p.t) * GX, 0, dt);
@@ -189,7 +201,20 @@ function step(rdt) {
       o.arm = Math.min(3, 1.9 + (0.5 - p.rel) * 7);
       o.air = p.h > 0.05 ? 1 : 0;
     }
-    if (p.mood) o[p.mood] = 1;
+    if (p.mood && !(CEL && CEL.p === p)) o[p.mood] = 1;
+    if (GRB && p === GRB.o) o.hug = 1;
+    if (GRB && p === GRB.v) o.held = 1;
+    if (FT && FT.wait && p.t !== FT.t && v < 1.2) o.up = 1;
+    if (CEL && CEL.p === p && CEL.t > 0.3) o.cel = CEL.k;
+    let lay = 0;
+    if (p.fall > 0) {
+      p.fall -= dt;
+      lay = cl((1.25 - p.fall) / 0.22, 0, 1) * cl(p.fall / 0.34, 0, 1);
+      o.fall = lay;
+      delete o.run;
+      delete o.up;
+      delete o.low;
+    }
     if (
       p.piv &&
       on &&
@@ -202,12 +227,14 @@ function step(rdt) {
       lane(B.by, p, field(1 - p.t)) > 0.75
     )
       o.call = 1;
-    if (p.mood === 'yay' && !calm) p.h = Math.abs(Math.sin(time * 8 + p.lane)) * 0.3;
+    if (p.mood === 'yay' && !calm && !(CEL && CEL.p === p)) p.h = Math.abs(Math.sin(time * 8 + p.lane)) * 0.3;
     if (o.run === null) delete o.run;
     pose(p.c, o);
     ease(p.c, dt, p.rel > 0 ? 34 : shooting ? 26 : 20);
-    p.c.g.position.set(p.x, p.h, p.z);
+    p.c.g.position.set(p.x, p.h + lay * 0.13, p.z);
+    p.c.g.rotation.order = 'YXZ';
     p.c.g.rotation.y = p.yaw;
+    p.c.g.rotation.x = -lay * 1.42;
     p.c.sh.position.set(p.x, 0.015, p.z);
     p.c.sh.scale.setScalar(1 - cl(p.h * 0.45, 0, 0.5));
   }
@@ -230,7 +257,8 @@ function step(rdt) {
   ballS.position.set(B.p.x, 0.02, B.p.z);
   ballS.scale.setScalar(1 / (1 + B.p.y * 0.25));
   $('tip').classList.toggle('up', view === 'gk');
-  const side = on && view === 'side' && !dead && !AUT;
+  const side = on && view === 'side' && !dead && !AUT && !GRB;
+  ribDraw(rdt);
   rT.visible = !!TU && on && ST[TU.i].f === 'run' && !TU.done;
   if (rT.visible) {
     rT.position.set(5, 0.03, -2);

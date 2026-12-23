@@ -21,7 +21,8 @@ const vkFor = () => {
     stopT > 0 ||
     view !== 'side' ||
     h.vk > 0 ||
-    h.stun > 0
+    h.stun > 0 ||
+    (FT && FT.wait)
   )
     return null;
   const l = field(1).filter((o) => (o.x - h.x) * (GX - h.x) + (o.z - h.z) * -h.z > -0.5);
@@ -54,13 +55,20 @@ function feint() {
   buzz(15);
   if (ok) {
     o.vt = time + 7;
-    o.stun = 0.75;
+    const top = d > 1.2 && d < 1.8 && Math.hypot(h.vx, h.vz) > 2.6;
+    o.stun = top ? 1.25 : 0.6;
+    if (top && mode === 'igra') {
+      o.fall = 1.25;
+      slowT = calm ? 0 : 0.4;
+      thud(80, 0.5, 0.5);
+    }
     o.vx = -h.vd.px * 4.2;
     o.vz = -h.vd.pz * 4.2;
     press = 0;
     blip();
     cheer = Math.max(cheer, 0.5);
     if (TU) tutOk();
+    else if (top) shout('Na podu!', '#3dff7c', 'Savršena varka');
     else shout('Varka!', '#3dff7c');
   } else {
     if (d < VK[0]) press = Math.min(1, press + 0.35);
@@ -152,6 +160,7 @@ const canContact = () =>
   !SO &&
   !(dead > 0) &&
   !(stopT > 0) &&
+  !(FT && FT.wait) &&
   view === 'side';
 function badContact(p, h) {
   if (TU)
@@ -243,15 +252,21 @@ function foul(o, v, air) {
     nameOf(o) + (pen ? '' : v.t ? ', lopta gostima' : ', tvoja lopta'),
     card === 'isključenje' ? 2 : card ? 1 : 0,
   );
-  stopT = pen ? 1.3 : 1;
+  stopT = pen ? 1.3 : 0.95;
   v.vx = v.vz = 0;
+  if (mode === 'igra') grab(o, v);
   if (pen) {
-    after = () => penalty(v);
+    after = () => {
+      GRB = null;
+      penalty(v);
+    };
     return;
   }
-  // slobodno bacanje: protivnici se odmaknu, pa igra ide dalje
-  AUT = { p: v, x: v.x, z: v.z };
+  // blizu gola se ekipe slože i bira se akcija, daleko od gola samo se brzo nastavi
+  const near_ = mode === 'igra' && Math.hypot(dir(v.t) * GX - v.x, v.z) < 10.5 && !o.gk;
   after = () => {
+    GRB = null;
+    if (near_) return setUp(v);
     give(v, 1.5);
     possT = Math.min(possT, 1);
   };

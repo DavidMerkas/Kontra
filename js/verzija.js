@@ -1,6 +1,11 @@
 // Verzija igre. Kod svake izmjene dodaj novi redak na vrh, a izbornik ga sam prikaže.
 
 const VERZIJE = [
+  [
+    '1.5',
+    '23. 12. 2026.',
+    'Branič te stvarno zaustavi, ekipe se slože i biraš akciju. Obrana si pomaže, prevareni pada, strijelci slave',
+  ],
   ['1.4.1', '23. 12. 2026.', 'Lob se s crte može obraniti: golman skoči, a igra te upozori'],
   [
     '1.4',

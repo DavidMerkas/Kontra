@@ -20,7 +20,8 @@ const DF = [
       q: 0.2,
       pv: 0.2,
       ip: 0.55,
-      ta: 0.7,
+      ta: 2,
+      hp: 0.6,
     },
     {
       sp: 1.04,
@@ -38,7 +39,8 @@ const DF = [
       q: 0.4,
       pv: 0.28,
       ip: 0.78,
-      ta: 1.1,
+      ta: 3,
+      hp: 0.32,
     },
     {
       sp: 1.13,
@@ -56,7 +58,8 @@ const DF = [
       q: 0.5,
       pv: 0.32,
       ip: 0.9,
-      ta: 1.4,
+      ta: 3,
+      hp: 0.2,
     },
   ],
   DV = {
@@ -76,6 +79,7 @@ const DF = [
     pv: 0.2,
     ip: 0.6,
     ta: 0,
+    hp: 0.4,
   },
   LN = ['Lako', 'Normalno', 'Teško'];
 const mem = (k, d) => {
@@ -127,7 +131,8 @@ let on = false,
   after = null,
   duelCd = 0,
   AUT = null,
-  TK = null;
+  TK = null,
+  slowT = 0;
 const buzz = (n) => {
   try {
     navigator.vibrate && navigator.vibrate(n);
@@ -163,7 +168,9 @@ function kick(t) {
   rN = 0;
   RQ = null;
   vkCd = 0;
-  all.forEach((p) => (p.vk = p.bo = p.vt = 0));
+  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = 0));
+  GRB = FT = CEL = null;
+  $('ak').hidden = true;
   all.forEach((p) => {
     p.vx = p.vz = p.h = p.stun = 0;
     p.mood = null;

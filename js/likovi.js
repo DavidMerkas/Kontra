@@ -694,6 +694,56 @@ function pose(c, o) {
     t.lh.set(0.18, 2.16, 0.18);
     t.rh.set(-0.18, 2.16, 0.18);
   }
+  if (o.hug) {
+    // branič obuhvati napadača objema rukama
+    const w = Math.sin(o.t * 13) * 0.03;
+    t.pel.set(0, 0.8, 0.02);
+    t.che.set(0, 1.27, 0.2);
+    t.hed.set(0.1, 1.58, 0.24);
+    t.lh.set(0.2, 1.16 + w, 0.56);
+    t.rh.set(-0.2, 1.24 - w, 0.56);
+    t.lf.set(0.24, 0.08, -0.12);
+    t.rf.set(-0.24, 0.08, 0.12);
+  }
+  if (o.held) {
+    const w = Math.sin(o.t * 13) * 0.05;
+    t.pel.set(w * 0.6, 0.84, 0);
+    t.che.set(w, 1.33, -0.1);
+    t.hed.set(w * 1.3, 1.63, -0.16);
+    t.lh.set(0.42, 1.5 + w, 0.12);
+    t.lf.set(0.22, 0.08, 0.12);
+    t.rf.set(-0.2, 0.08 + Math.abs(w), -0.2);
+  }
+  if (o.fall > 0) {
+    // leži na leđima: ruke i noge u zraku
+    const k = o.fall;
+    t.lh.lerp(V(0.62, 1.5, 0.2), k);
+    t.rh.lerp(V(-0.62, 1.42, 0.25), k);
+    t.lf.lerp(V(0.26, 0.2, 0.42), k);
+    t.rf.lerp(V(-0.22, 0.12, 0.16), k);
+    t.hed.z += 0.1 * k;
+  }
+  if (o.cel === 'klizi') {
+    // klizanje na koljenima
+    t.pel.set(0, 0.52, -0.06);
+    t.che.set(0, 0.99, -0.13);
+    t.hed.set(0, 1.29, -0.19);
+    t.lf.set(0.17, 0.08, -0.56);
+    t.rf.set(-0.17, 0.08, -0.56);
+    t.lh.set(0.5, 1.42 + Math.sin(o.t * 14) * 0.04, 0.02);
+    t.rh.set(-0.5, 1.42 - Math.sin(o.t * 14) * 0.04, 0.02);
+  } else if (o.cel === 'avion') {
+    const w = Math.sin(o.t * 5) * 0.16;
+    t.lh.set(0.74, 1.4 + w, 0);
+    t.rh.set(-0.74, 1.4 - w, 0);
+    t.che.x += w * 0.2;
+    t.hed.x += w * 0.25;
+  } else if (o.cel === 'saka') {
+    const w = Math.abs(Math.sin(o.t * 9));
+    t.rh.set(-0.24, 1.62 + w * 0.42, 0.3);
+    t.lh.set(0.4, 1, 0.16);
+    t.hed.y += 0.02;
+  }
   if (o.yay) {
     t.lh.set(0.36, 2.02 + Math.sin(o.t * 12) * 0.06, 0.05);
     t.rh.set(-0.36, 2.02 + Math.sin(o.t * 12) * 0.06, 0.05);
