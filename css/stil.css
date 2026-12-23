@@ -517,6 +517,7 @@ button:focus-visible {
   color: #aab5d3;
 }
 #sh.go,
+#ps.go,
 #vk.go {
   background: var(--go);
   color: var(--ink);
@@ -1290,6 +1291,21 @@ h1 {
 }
 #ak .m {
   fill: var(--red);
+}
+#ak .ti {
+  fill: #fff;
+  stroke: #ffc21a;
+  stroke-width: 2.5;
+}
+#ak .ps {
+  stroke-dasharray: 5 6;
+}
+#ak small {
+  display: block;
+  margin-top: 3px;
+  font-weight: 600;
+  font-size: 15px;
+  opacity: 0.85;
 }
 #ak .p {
   stroke: #26d968;

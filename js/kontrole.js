@@ -80,6 +80,7 @@ function quick() {
     return;
   }
   if (S || PEN || stopT > 0 || dead || B.mode !== 'held' || B.by.gk) return;
+  if (playOpen()) return pass(FT.v, FT.r);
   const h = B.by,
     sk = Math.hypot(inp.x, inp.z) > 0.3,
     val = (m) =>

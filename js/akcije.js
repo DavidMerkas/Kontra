@@ -132,8 +132,25 @@ function play() {
     ];
   }
   if (!f.path) f.k = null;
+  if (!f.t && f.k)
+    shout(
+      { kriz: 'Križanje', blok: 'Blok pivota', krilo: 'Krilo' }[f.k],
+      '#f4f7ff',
+      f.k === 'blok' ? 'Trči po bijeloj strelici' : 'Dodaj kad Pas pozeleni',
+    );
   drawStick();
 }
+// kome dodati u dogovorenoj akciji, kad je put čist
+const playOpen = () =>
+  FT &&
+  !FT.wait &&
+  !FT.t &&
+  (FT.k === 'kriz' || FT.k === 'krilo') &&
+  B.mode === 'held' &&
+  B.by === FT.v &&
+  FT.tm > (FT.k === 'kriz' ? 0.45 : 0.2) &&
+  lane(FT.v, FT.r, field(1)) > 0.6;
+let wasPO = false;
 function ftStep(dt) {
   if (!FT || FT.wait) return;
   FT.tm += dt;
@@ -289,7 +306,11 @@ function ribDraw(rdt) {
   P.needsUpdate = true;
   rib.material.color.setHex(f.k === 'blok' ? 0xffffff : 0x3dff7c);
   rib.material.opacity = cl((2.4 - f.tm) / 0.5, 0, 0.95);
-  if (!calm) rib.t.offset.x -= rdt * 1.6;
+  // isprekidano je dodavanje, puna crta je trčanje
+  const ps = f.k === 'krilo';
+  rib.t.repeat.x = ps ? 7 : 0.0001;
+  if (!ps) rib.t.offset.x = 0.2;
+  else if (!calm) rib.t.offset.x -= rdt * 1.6;
 }
 document.querySelectorAll('[data-a]').forEach((b) =>
   b.addEventListener('pointerdown', (e) => {

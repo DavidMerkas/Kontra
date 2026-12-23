@@ -351,6 +351,12 @@ function step(rdt) {
     }
     if (c) $('vk').style.setProperty('--q', cl(vkCd / vkM, 0, 1).toFixed(2));
   }
+  const po = !!playOpen();
+  if (po !== wasPO) {
+    wasPO = po;
+    $('ps').classList.toggle('go', po);
+    if (po) blip();
+  }
   const f = B.f,
     mk = f && f.s < 0 && f.u > 0.13 && f.u < f.uk;
   aim.visible = !!S || !!mk;
