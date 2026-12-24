@@ -2,6 +2,11 @@
 
 const VERZIJE = [
   [
+    '1.8',
+    '24. 12. 2026.',
+    'Strijelci uče: pamte gdje te probijaju i gađaju tvoja slaba mjesta, a u Statistici vidiš koja su. Tri prava vanjska umjesto dvojice koji stoje u kutu',
+  ],
+  [
     '1.7',
     '24. 12. 2026.',
     'Oba golmana imaju iste pokrete: noga, skok i hvatanje. Noga ide čim povučeš dolje u stranu, a zeleni krug uvijek znači obranu',

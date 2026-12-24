@@ -20,6 +20,7 @@ const FILES = [
   'js/pasiv.js',
   'js/sut.js',
   'js/utakmica.js',
+  'js/strijelac.js',
   'js/tutorial.js',
   'js/golmani.js',
   'js/lopta.js',

@@ -217,7 +217,8 @@ function statUi() {
     mg = Math.max(1, ...c.g);
   if (!n) {
     $('sb').innerHTML =
-      '<p style="margin:0;max-width:340px">Odigraj prvu tekmu do kraja i ovdje će se pojaviti tvoji golovi, obrane i pobjede.</p>';
+      '<p style="margin:0;max-width:340px">Odigraj prvu tekmu do kraja i ovdje će se pojaviti tvoji golovi, obrane i pobjede.</p>' +
+      goalMap();
     return;
   }
   const bar = (l, v, q, c) =>
@@ -242,7 +243,8 @@ function statUi() {
     LN.map((l, i) =>
       bar(l, c.w[i] + '/' + c.n[i], c.n[i] ? (c.w[i] / c.n[i]) * 100 : 0, ['#3dff7c', '#ffc21a', '#ff3b48'][i]),
     ).join('') +
-    '</div></div>';
+    '</div></div>' +
+    goalMap();
 }
 function siren() {
   if (!AC || mute) return;

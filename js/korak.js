@@ -218,7 +218,7 @@ function step(rdt) {
       delete o.low;
     }
     if (
-      p.piv &&
+      (p.piv || (p.wr > 0 && atWing(p))) &&
       on &&
       !has &&
       !sh &&
@@ -366,7 +366,7 @@ function step(rdt) {
     if (po) blip();
   }
   const f = B.f,
-    mk = f && f.s < 0 && f.u > 0.13 && f.u < f.uk;
+    mk = f && f.s < 0 && f.u > LV().vi && f.u < f.uk;
   aim.visible = !!S || !!mk;
   aim.d.visible = !!S;
   aim.g.material.color.setHex(0x3dff7c);

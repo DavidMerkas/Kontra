@@ -57,7 +57,7 @@ function home(p) {
   if (p.t !== FT.t) return [s * (GX - lineX(p.hm)), p.hm];
   if (p.piv) return [s * (GX - arcX(0)), FT.z > 0 ? -0.1 : 0.1];
   if (!p.lane) return [s * (GX - 8.4), FT.z > 0 ? FT.z - 3.4 : FT.z + 3.4];
-  return [s * (GX - 3.1), p.lane * 6];
+  return [s * (GX - 8.2), p.lane * 4.2];
 }
 function setStep(dt, rdt) {
   const f = FT;
@@ -129,7 +129,7 @@ function play() {
     f.path = [
       [v.x, v.z],
       [(v.x + r.x) / 2 - s * 0.9, (v.z + r.z) / 2],
-      [r.x, r.z],
+      [s * (GX - WING[0]), Math.sign(r.lane || r.z || 1) * WING[1]],
     ];
   }
   if (!f.path) f.k = null;
@@ -143,7 +143,7 @@ const playOpen = () =>
   (FT.k === 'kriz' || FT.k === 'krilo') &&
   B.mode === 'held' &&
   B.by === FT.v &&
-  FT.tm > (FT.k === 'kriz' ? 0.45 : 0.2) &&
+  (FT.k === 'kriz' ? FT.tm > 0.45 : atWing(FT.r)) &&
   lane(FT.v, FT.r, field(1)) > 0.6;
 let wasPO = false;
 function ftStep(dt) {
@@ -178,7 +178,7 @@ function playMove(p, t, dt) {
   }
   if (f.k === 'krilo') {
     if (p === f.r) {
-      run(p, s * (GX - 3.1), Math.sign(p.lane || 1) * 6.4, 4, dt);
+      run(p, s * (GX - WING[0]), Math.sign(p.lane || p.z || 1) * WING[1], 6.2, dt);
       return true;
     }
     if (!p.piv) {
@@ -198,7 +198,7 @@ function playDef(p, t, dt) {
     return true;
   }
   if (!f || f.wait || f.t === t) return false;
-  if (f.k === 'krilo' && f.tm < 0.9) {
+  if (f.k === 'krilo' && f.tm < 1.25) {
     const o = near(
       field(t).filter((q) => q !== ctrl || t),
       f.r,
@@ -226,7 +226,7 @@ function botPlay(p, dt) {
     return true;
   }
   go(p, 0, 0, 0, dt);
-  if (f.tm > (f.k === 'kriz' ? 0.75 : 0.45) && lane(p, f.r, field(0)) > 0.55) pass(p, f.r);
+  if ((f.k === 'kriz' ? f.tm > 0.75 : atWing(f.r)) && lane(p, f.r, field(0)) > 0.55) pass(p, f.r);
   return true;
 }
 

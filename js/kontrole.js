@@ -389,7 +389,7 @@ function how() {
           ['Boje', 'Bijelo si ti, zeleno znači sad, crveno je opasnost'],
           ['Trči i dodaj', 'Lijevi palac trči, Pas dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Kad krug oko braniča pozeleni, prevari ga i prođi'],
-          ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
+          ['Pivot i krilo', 'Tko digne ruku, sam je. Pivot je na crti, a vanjski nekad istrči u kut'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
           ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
           ['Obrana', 'Kontakt je faul i samo prekine napad. Sprijeda je bez kazne, s leđa je karton'],
@@ -404,7 +404,7 @@ function how() {
           ['Boje', 'Bijelo si ti, zeleno znači sad, crveno je opasnost'],
           ['Trči i dodaj', 'WASD ili strelice, E dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Stisni R kad krug oko braniča pozeleni'],
-          ['Pivot', 'Kad podigne ruku, sam je na crti. Dodaj mu za zicer'],
+          ['Pivot i krilo', 'Tko digne ruku, sam je. Pivot je na crti, a vanjski nekad istrči u kut'],
           ['Šut', 'Klikni za skok pa klikni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
           [
             'Zaustave te',

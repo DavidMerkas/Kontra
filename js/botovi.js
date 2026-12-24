@@ -23,6 +23,33 @@ function pivot(p, s, t, dt) {
   const far = s * (s * GX - p.x) > 7;
   run(p, s * (GX - arcX(p.pz)), p.pz, far ? 4.4 * (t ? LV().sp : 1) : 2.5, dt);
 }
+// Tri vanjska: lijevi, srednji i desni drže širinu i ulaze iz zaleta. Bočni povremeno istrče u kut na krilo pa se vrate.
+const WING = [2.9, 6]; // krilo: koliko od crte gola i koliko u stranu
+const atWing = (p) => Math.abs(p.z) > 5 && GX - Math.abs(p.x) < 5.2;
+function back(p, s, t, dt) {
+  const v = t ? LV().sp : 1,
+    mk = T[1 - t][p.lane + 1],
+    o = near(field(1 - t), p),
+    set = s * B.p.x > 2.5 && !(FT && FT.wait);
+  // čist put ispred sebe: kontra, trči ravno na gol
+  if (s * p.x < 8 && s * mk.x < s * p.x - 0.6 && s * o.x < s * p.x + 0.4)
+    return run(p, s * (GX - 5.8), p.lane * 3.4, 5.1 * v, dt);
+  if (p.lane) {
+    if (p.wr > 0) {
+      p.wr -= dt;
+      return run(p, s * (GX - WING[0]), p.lane * WING[1], 5.4 * v, dt);
+    }
+    if (set) p.wt = (p.wt == null ? rnd(2, 5) : p.wt) - dt;
+    if (p.wt <= 0) {
+      p.wt = rnd(4.5, 8);
+      if (!field(t).some((q) => q.wr > 0)) p.wr = rnd(1.7, 2.4);
+    }
+  }
+  const w = Math.sin(time * 1.5 + p.lane * 2.1 + t);
+  let z = p.lane * 4.2 + w * 0.35;
+  if (d2(o, p) < 1.6) z += (Math.sign(p.z - o.z) || 1) * 0.9;
+  run(p, s * (GX - (p.lane ? 8.3 : 8.9) - w * 0.75), z, 4.3 * v, dt);
+}
 function attackers(t, dt) {
   const s = dir(t);
   for (const p of field(t)) {
@@ -37,11 +64,7 @@ function attackers(t, dt) {
       pivot(p, s, t, dt);
       continue;
     }
-    const o = near(field(1 - t), p);
-    let x = s * (GX - (p.lane ? 2.9 + Math.sin(time * 0.7 + p.lane) * 0.7 : 8.4)),
-      z = p.lane * 6 + (p.lane ? 0 : Math.sin(time * 0.9 + t) * 0.7);
-    if (!p.lane && d2(o, p) < 1.6) z += Math.sign(p.z - o.z || 1) * 1;
-    run(p, x, z, t ? 4.3 * LV().sp : 4.3, dt);
+    back(p, s, t, dt);
   }
 }
 // Pomaganje: kad je branič prevaren, susjed uskoči pred loptu, a prevareni preuzme njegovog igrača.
@@ -96,7 +119,8 @@ function defenders(t, dt) {
     if (q && q.p) m = p === q.p ? q.h : p === q.mk ? q.m : m;
     const hb = B.mode === 'held' && B.by === m,
       gd = Math.hypot(m.x - own * GX, m.z);
-    const k = hb ? 0.75 : 1.5;
+    // čuva li vanjskog bez lopte, drži se bliže crti i istrči tek kad mu dodaju
+    const k = hb ? 0.75 : m.piv ? 1.5 : Math.max(1.5, gd - ZR - 1.9);
     let x = m.x + ((own * GX - m.x) / gd) * k,
       z = m.z - (m.z / gd) * k;
     if (Math.abs(m.x - own * GX) > 9.5) {
@@ -141,7 +165,7 @@ function botPiv(p, dt) {
   if (p.think <= 0) {
     p.think = LV().th;
     if (close && (lane(p, { x: s * GX, z: 0 }, field(0)) > 0.4 || B.t > 1.2 || PV.on)) return botShot(p);
-    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.7);
+    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.9);
     if (ms.length) pass(p, pick(ms));
   }
 }
@@ -152,7 +176,7 @@ function botBall(p, dt) {
     gd = Math.hypot(p.x - s * GX, p.z),
     o = near(field(0), p),
     od = d2(o, p);
-  const wing = p.lane && Math.abs(p.z) > 4.2 && gd < 9.5;
+  const wing = p.lane && atWing(p);
   let x = s * (GX - (wing ? 2.7 : 6.8)),
     z = wing ? p.lane * 6.05 : p.lane * 3.3 + Math.sin(possT * 1.8 + p.lane) * 1.5;
   if (!wing && od < 1.5) z += (p.z > o.z ? 1 : -1) * 1.6;
@@ -164,7 +188,7 @@ function botBall(p, dt) {
     p.think = LV().th;
     const open = lane(p, { x: s * GX, z: 0 }, field(0)) > 0.55;
     if (
-      gd < 8.6 &&
+      gd < 9.3 &&
       (possT > 2.6 || PV.on) &&
       (!wing || gd < 6.9) &&
       (open ? Math.random() < (wing ? 0.6 : LV().q) : possT > 7)
@@ -172,11 +196,11 @@ function botBall(p, dt) {
       botShot(p);
       return;
     }
-    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 0.75);
+    const ms = field(1).filter((m) => m !== p && lane(p, m, field(0)) > 1);
     if (ms.length && (press > 0.35 || Math.random() < (wing ? 0.12 : 0.34))) {
       const pv = ms.find((m) => m.piv);
       if (pv && Math.random() < LV().pv) return pass(p, pv);
-      const w = ms.filter((m) => m.lane && Math.abs(m.z) > 4.2 && s * (GX - m.x) < 7);
+      const w = ms.filter((m) => m.lane && atWing(m));
       pass(
         p,
         pick(w.length && Math.random() < 0.6 ? w : ms.filter((m) => !m.piv).length ? ms.filter((m) => !m.piv) : ms),

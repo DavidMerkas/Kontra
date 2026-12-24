@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, ln koliko mu treba da ispruži nogu, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, ln koliko mu treba da ispruži nogu, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -15,6 +15,10 @@ const DF = [
       pr: 1.4,
       ca: 0.18,
       cb: 0.07,
+      vi: 0.13,
+      er: 0.16,
+      co: 0.95,
+      um: 0.25,
       ln: 0.38,
       as: 0.38,
       rd: 0.6,
@@ -28,13 +32,17 @@ const DF = [
       sp: 1.04,
       th: 0.28,
       aim: 0.7,
-      du: 0.93,
+      du: 0.88,
       pre: 1,
       gr: 0.045,
       rs: 1.1,
       pr: 0.92,
       ca: 0.15,
       cb: 0.1,
+      vi: 0.16,
+      er: 0.1,
+      co: 1.18,
+      um: 0.48,
       ln: 0.24,
       as: 0.28,
       rd: 1.1,
@@ -48,13 +56,17 @@ const DF = [
       sp: 1.13,
       th: 0.2,
       aim: 0.82,
-      du: 0.77,
+      du: 0.79,
       pre: 0.75,
       gr: 0.11,
       rs: 1.45,
       pr: 0.65,
       ca: 0.12,
       cb: 0.13,
+      vi: 0.21,
+      er: 0.07,
+      co: 1.24,
+      um: 0.72,
       ln: 0.18,
       as: 0.1,
       rd: 1.8,
@@ -76,6 +88,10 @@ const DF = [
     pr: 1,
     ca: 0.15,
     cb: 0.1,
+    vi: 0.13,
+    er: 0.1,
+    co: 1.15,
+    um: 0.48,
     ln: 0.24,
     as: 0.28,
     rd: 1,
@@ -172,7 +188,7 @@ function kick(t) {
   rN = 0;
   RQ = null;
   vkCd = 0;
-  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = 0));
+  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = 0));
   GRB = FT = CEL = null;
   $('ak').hidden = true;
   all.forEach((p) => {

@@ -361,7 +361,7 @@ function leap(p, s, dt) {
 function botShot(p, pen) {
   want.m = false;
   hold = 0;
-  E = { p, pen, zi: !pen && zicer(p, 0), t: 0, fake: Math.random() < 0.25 };
+  E = { p, pen, zi: !pen && zicer(p, 0), t: 0, fake: Math.random() < 0.15 + LV().um * 0.35 };
   E.pre = E.pre0 = pen ? 0.35 : mode === 'igra' ? (seenGk++ < 3 ? 1.5 : 1.05) * LV().pre : 0.6;
   view = 'gk';
   sweep(1600, 300);
@@ -405,25 +405,25 @@ function botShotStep(dt) {
   look(p, g, 0, dt * 2);
   if (E.t >= (E.fake ? 0.52 : 0.4)) {
     const k = kp[0],
-      s = Math.random() < LV().aim ? (k.x > 0 ? -1 : 1) : k.x > 0 ? 1 : -1;
+      L = LV(),
+      q = aimBot(k),
+      fix = kd() === 'gol' && O.tip ? [0, 0, 1, 2][O.tip] : -1,
+      ty = fix < 0 ? q.ty : fix;
     p.rel = 0.5;
-    const a = Math.random(),
-      ty =
-        kd() === 'gol' && O.tip ? [0, 0, 1, 2][O.tip] : k.d > 1.7 ? (a < 0.4 ? 2 : 0) : a < 0.16 ? 1 : a < 0.2 ? 2 : 0,
+    if (fix >= 0 && q.ty !== fix) {
+      q.y = pick([0.32, 1.05, 1.72]);
+      q.arm = null;
+    }
+    // bolji strijelac gađa bliže stativi i manje griješi, branič uz njega mu kvari preciznost
+    const pr = E.pen ? 0 : cl((1.7 - d2(near(field(0), p), p)) / 1.2, 0, 1) * 0.08,
+      er = L.er + pr,
+      z = q.s * (ty === 2 ? rnd(0.3, 0.8) : L.co - Math.abs(bell()) * 0.1) + bell() * er,
+      y = ty === 2 ? rnd(1.05, 1.35) : ty === 1 ? rnd(0.5, 1.2) : Math.max(0.16, q.y + bell() * (0.06 + er * 0.7)),
       du =
-        (E.pen ? rnd(0.56, 0.65) : rnd(0.67, 0.79) * cl(Math.hypot(g - p.x, p.z) / 7.2, 0.92, 1.08)) *
-        (kd() === 'gol' ? [1.5, 1, 0.82][O.brz] : LV().du);
-    fire(
-      p,
-      V(
-        g,
-        ty === 2 ? rnd(1.05, 1.35) : ty === 1 ? rnd(0.5, 1.2) : pick([rnd(0.2, 0.5), rnd(0.8, 1.2), rnd(1.45, 1.85)]),
-        s * rnd(0.45 + (LV().aim - 0.6) * 1.5, 1.3) * (ty === 2 ? 0.6 : 1),
-      ),
-      0,
-      du * [1, 1.12, 1.55][ty],
-      ty,
-    );
+        (E.pen ? rnd(0.56, 0.65) : rnd(0.6, 0.86) * cl(Math.hypot(g - p.x, p.z) / 7.2, 0.92, 1.08)) *
+        (kd() === 'gol' ? [1.5, 1, 0.82][O.brz] : L.du);
+    fire(p, V(g, y, z), 0, du * [1, 1.12, 1.55][ty], ty);
+    B.f.arm = shotBy.arm = q.arm;
     B.f.pen = E.pen;
     if (ty === 2 && mode !== 'tut') shout('Lob!', '#a9b8e0', k.d > 1.2 ? 'Natrag na crtu' : 'Ruke gore');
     E = null;

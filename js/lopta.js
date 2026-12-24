@@ -195,6 +195,7 @@ function goal(t, why) {
     }
   } else DR.r = t;
   dead = 1.7;
+  if (t && shotBy && shotBy.p.t) learn(shotBy.arm, true);
   const good = t === 0;
   RQ = null;
   goalT = time;
@@ -315,7 +316,7 @@ function ball(dt) {
           B.p.y < 2.1
         ) {
           B.seen.add(o);
-          if (o === ctrl || Math.random() < (b.piv && o.t ? LV().ip : 0.55)) {
+          if (o === ctrl || Math.random() < (o.t ? (b.piv ? LV().ip : 0.55) : 0.22)) {
             add(o, 'st');
             o.cut = 0;
             give(o);
@@ -371,6 +372,7 @@ function ball(dt) {
         how_ = saveBy(K, df, f) || f.pre,
         lg = how_ === 'noga';
       if (how_) {
+        if (!df) learn(f.arm, false);
         B.p.copy(f.k);
         thud(200, 0.8, 0.6);
         if (how_ === 'ulov') {

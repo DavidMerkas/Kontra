@@ -1390,3 +1390,40 @@ h1 {
     font-size: 17px;
   }
 }
+
+.gm {
+  margin-top: 18px;
+}
+.gm p {
+  margin: 8px 0 0;
+  opacity: 0.8;
+}
+.gg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  max-width: 300px;
+  padding: 8px 8px 0;
+  border: 6px solid #f4f7ff;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.gg i {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 20px;
+}
+.gg .ok {
+  background: #1c8f4b;
+}
+.gg .mid {
+  background: #8a6a12;
+}
+.gg .lo {
+  background: #c81f30;
+}
