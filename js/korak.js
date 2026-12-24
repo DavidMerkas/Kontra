@@ -58,10 +58,11 @@ function step(rdt) {
     if (dead > 0) {
       dead -= rdt;
       if (CEL) celStep(dt, rdt);
+      else if (mode === 'igra' && !SO && dead < 1.15) ctMove(next, dt, shotBy && shotBy.p);
       else for (const p of [...field(0), ...field(1)]) go(p, 0, 0, 0, dt);
       if (dead <= 0) {
         CEL = null;
-        SO ? soEnd() : mode === 'igra' ? (RQ && rN > 20 ? replay() : kick(next)) : drillEnd();
+        SO ? soEnd() : mode === 'igra' ? (RQ && rN > 20 ? replay() : restart(next)) : drillEnd();
         return;
       }
     } else if (stopT > 0) {
@@ -76,6 +77,7 @@ function step(rdt) {
         if (!on) return;
       }
     } else if (mode !== 'igra') drillStep(dt, rdt);
+    else if (CT) ctStep(dt);
     else if (FT && FT.wait) setStep(dt, rdt);
     else if (PEN) {
       PEN.t += rdt;
@@ -96,6 +98,7 @@ function step(rdt) {
       }
     } else {
       const h = B.mode === 'held' ? B.by : null;
+      gkStep(rdt);
       ftStep(dt);
       pasStep(dt);
       if (S) shotStep(dt);
@@ -302,7 +305,7 @@ function step(rdt) {
   }
   rMe.visible = side;
   rMe.position.set(ctrl.x, 0.025, ctrl.z);
-  const mine = side && B.mode === 'held' && B.by.t === 0 && !B.by.gk;
+  const mine = side && B.mode === 'held' && B.by.t === 0 && (!B.by.gk || gkHold());
   if (ctrl !== wasMe) {
     wasMe = ctrl;
     mePop = 1;
@@ -338,7 +341,7 @@ function step(rdt) {
   rMt.forEach((m) => (m.visible = false));
   for (const m of field(0))
     if (m !== ctrl && i < 3) {
-      rMt[i].visible = mine && lane(B.by, m, field(1)) > 0.7;
+      rMt[i].visible = mine && (B.by.gk ? d2(near(field(1), m), m) > 1.8 : lane(B.by, m, field(1)) > 0.7);
       rMt[i].position.set(m.x, 0.022, m.z);
       rMt[i++].scale.setScalar(1 + Math.sin(real * 6) * 0.08);
     }

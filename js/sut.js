@@ -7,7 +7,7 @@ const O = { gol: 0, blok: 0, tip: 0, brz: 1, poz: 0 },
 function tryShot() {
   if (kd() === 'polje') return;
   const p = B.by;
-  if (S || E || dead || stopT > 0 || B.mode !== 'held' || p.t !== 0 || p.gk) return;
+  if (S || E || CT || dead || stopT > 0 || B.mode !== 'held' || p.t !== 0 || p.gk) return;
   if (GX - p.x > 10) {
     tip(0, 'Priđi bliže golu!', 1.6);
     return;

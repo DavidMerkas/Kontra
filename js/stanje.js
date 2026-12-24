@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, hd koliko te dugo mogu držati, ln koliko mu treba da ispruži nogu, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, hd koliko te dugo mogu držati, bc koliko često igraju brzi centar, lg koliko kasne natrag kad izgube loptu, ln koliko mu treba da ispruži nogu, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -15,6 +15,8 @@ const DF = [
       pr: 1.4,
       ca: 0.18,
       cb: 0.07,
+      lg: 1.6,
+      bc: 0.12,
       hd: 0.9,
       fk: 0.4,
       ft: 0.44,
@@ -43,13 +45,15 @@ const DF = [
       pr: 0.92,
       ca: 0.15,
       cb: 0.1,
+      lg: 1.4,
+      bc: 0.3,
       hd: 1.5,
       fk: 0.42,
       ft: 0.36,
       fn: 1.2,
       vi: 0.16,
       er: 0.125,
-      co: 1.18,
+      co: 1.1,
       um: 0.48,
       ln: 0.24,
       as: 0.28,
@@ -71,6 +75,8 @@ const DF = [
       pr: 0.65,
       ca: 0.12,
       cb: 0.13,
+      lg: 1.15,
+      bc: 0.45,
       hd: 2.2,
       fk: 0.55,
       ft: 0.3,
@@ -100,6 +106,8 @@ const DF = [
     pr: 1,
     ca: 0.15,
     cb: 0.1,
+    lg: 1,
+    bc: 0,
     hd: 1.5,
     fk: 0,
     ft: 0.36,
@@ -197,6 +205,10 @@ function give(p, s = 0.7) {
     possT = 0;
     pasReset();
   }
+  // golman ima loptu: napadači koji su je izgubili trebaju tren da se okrenu, strijelac najdulje
+  if (p.gk && mode === 'igra')
+    for (const q of field(1 - p.t))
+      q.lag = (q.t ? LV().lg : 0.22) * rnd(0.4, 1.3) + (shotBy && shotBy.p === q ? 0.7 : 0);
   p.think = p.t && mode === 'igra' ? LV().th * 0.5 + rnd(0.05, 0.2) : rnd(0.5, 1);
   if (p.t === 0 && !p.gk) ctrl = p;
   tr.forEach((m) => (m.visible = false));
@@ -207,9 +219,24 @@ function kick(t) {
   vkCd = 0;
   all.forEach(
     (p) =>
-      (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = p.bt = p.fc = p.vw = p.go = p.dt_ = p.idle = p.nh = 0),
+      (p.vk =
+        p.bo =
+        p.vt =
+        p.fall =
+        p.block =
+        p.cut =
+        p.wr =
+        p.bt =
+        p.fc =
+        p.vw =
+        p.go =
+        p.dt_ =
+        p.idle =
+        p.nh =
+        p.lag =
+          0),
   );
-  GRB = FT = CEL = null;
+  GRB = FT = CEL = HD = CT = null;
   $('ak').hidden = true;
   all.forEach((p) => {
     p.vx = p.vz = p.h = p.stun = 0;

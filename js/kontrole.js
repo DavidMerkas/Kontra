@@ -79,6 +79,8 @@ function quick() {
     }
     return;
   }
+  if (CT) return;
+  if (gkHold()) return pass(B.by, ctrl);
   if (S || PEN || stopT > 0 || dead || B.mode !== 'held' || B.by.gk) return;
   if (playOpen()) return pass(FT.v, FT.r);
   const h = B.by,
@@ -123,7 +125,7 @@ function mouseGlove() {
   }
 }
 function mateAt(x, y, r) {
-  if (B.mode !== 'held' || B.by.t !== 0 || B.by.gk || S || PEN || stopT > 0 || dead) return null;
+  if (CT || B.mode !== 'held' || B.by.t !== 0 || (B.by.gk && !gkHold()) || S || PEN || stopT > 0 || dead) return null;
   let b = null,
     bd = r;
   for (const m of field(0))
@@ -394,6 +396,7 @@ function how() {
           ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
           ['Obrana', 'Stani između igrača i gola i prati ga: ruke ga same drže i guraju natrag, a pasiv dolazi brže'],
           ['Kontakt', 'Faul koji prekine napad. Radi tek kad ga držiš i krug pozeleni. S leđa je karton'],
+          ['Kontra', 'Kad tvoj golman ima loptu, gljivicom biraj kome baca pa stisni Pas, ili tapni igrača'],
           ['Njihova varka', 'Kad se nagne u stranu, krug pocrveni. Pričekaj, pa Kontakt kad opet pozeleni'],
           ['Uzmi loptu', 'Presijeci dodavanje: stani na put i stisni Kontakt dok lopta leti'],
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
@@ -414,6 +417,7 @@ function how() {
           ],
           ['Obrana', 'Stani između igrača i gola i prati ga: ruke ga same drže i guraju natrag, a pasiv dolazi brže'],
           ['Kontakt', 'Klik je faul koji prekine napad. Radi tek kad ga držiš. S leđa je karton. Q mijenja igrača'],
+          ['Kontra', 'Kad tvoj golman ima loptu, smjerom biraj kome baca pa stisni E, ili klikni igrača'],
           ['Njihova varka', 'Kad se nagne u stranu, krug pocrveni. Pričekaj, pa klikni kad opet pozeleni'],
           ['Uzmi loptu', 'Presijeci dodavanje: stani na put i klikni dok lopta leti'],
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
@@ -513,7 +517,7 @@ function quit() {
   $('gl').classList.remove('on');
   $('gb').hidden = true;
   $('ak').hidden = true;
-  GRB = FT = CEL = HD = null;
+  GRB = FT = CEL = HD = CT = null;
   $('hud').hidden = $('tu').hidden = $('end').hidden = true;
   $('menu').hidden = false;
   page('main');
@@ -792,6 +796,10 @@ window.kontra = {
   cutAt,
   penalty,
   quick,
+  get CT() {
+    return CT;
+  },
+  gkHold,
   get PEN() {
     return PEN;
   },

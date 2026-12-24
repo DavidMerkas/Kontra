@@ -267,7 +267,8 @@ function ball(dt) {
     if (B.gp && B.t < 0.13) h0.lerpVectors(B.gp, h0.clone(), B.t / 0.13);
     B.p.copy(h0);
     if (p.gk) {
-      if (B.t > 0.75 && !dead && mode === 'igra' && !SO) {
+      // tvoj golman čeka da izabereš kome, vidi gkStep
+      if (B.t > 0.5 && p.t && field(1).length > 1 && !CT && !dead && mode === 'igra' && !SO) {
         const m = field(p.t)
           .slice()
           .sort(
@@ -343,7 +344,9 @@ function ball(dt) {
     spin(b.x - B.a.x, b.z - B.a.z, B.roll ? 0.3 : -0.05, dt);
     if (k >= 1) {
       B.roll = false;
+      const kon = B.from.gk && !b.gk;
       give(b, b.piv ? 0.2 : 0.7);
+      if (kon) caught(b);
       thud(150, 0.15, 0.1);
     }
   } else if (B.mode === 'shot') {

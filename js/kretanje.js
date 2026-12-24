@@ -64,7 +64,7 @@ function pass(a, b) {
   B.a.y = Math.max(1, B.a.y);
   a.db = 0;
   B.t = 0;
-  B.T = Math.max(0.24, d2(a, b) / 14);
+  B.T = Math.max(0.24, d2(a, b) / (a.gk ? 17 : 14));
   B.to = b;
   B.seen = new Set();
   B.from = a;

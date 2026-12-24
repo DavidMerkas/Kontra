@@ -27,7 +27,7 @@ function clockUi() {
 }
 function matchStep(dt) {
   clockUi();
-  if (SO || dead > 0 || stopT > 0 || PEN || (FT && FT.wait)) return;
+  if (SO || dead > 0 || stopT > 0 || PEN || CT || (FT && FT.wait)) return;
   M.po[poss] += dt;
   if (M.t > 0) {
     M.t -= dt;
@@ -289,10 +289,17 @@ function celStep(dt, rdt) {
   // suigrači dotrče iza strijelca da ga ne zaklone, protivnici se razilaze
   const fx = Math.sin(p.yaw),
     fz = Math.cos(p.yaw);
+  const mate = near(
+    field(p.t).filter((q) => q !== p),
+    p,
+  );
+  // najbliži slavi s njim, ostali već trče u obranu
   for (const q of field(p.t))
-    if (q !== p) {
-      const w = q.piv ? 0.5 : q.lane * 1.3 || -0.5;
-      run(q, p.x - fx * 1.5 + fz * w, p.z - fz * 1.5 - fx * w, 4.4, dt);
+    if (q === mate) run(q, p.x - fx * 1.5 + fz * 0.6, p.z - fz * 1.5 - fx * 0.6, 4.4, dt);
+    else if (q !== p) {
+      const [x, z] = ctSpot(q, 1 - p.t);
+      if (c.t > 0.7) q.mood = null;
+      run(q, x, z, c.t > 0.7 ? 4.8 : 0, dt);
     }
   for (const q of field(1 - p.t)) {
     const d = d2(q, p) || 1;

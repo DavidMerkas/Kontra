@@ -31,9 +31,14 @@ function back(p, s, t, dt) {
     mk = T[1 - t][p.lane + 1],
     o = near(field(1 - t), p),
     set = s * B.p.x > 2.5 && !(FT && FT.wait);
+  // golman ima loptu: bočni sprintaju naprijed, srednji se nudi za kratki pas
+  if (outlet(t) && s * p.x < 7.5)
+    return p.lane
+      ? run(p, s * (GX - 6), p.lane * 4.9, 6.2 * v, dt)
+      : run(p, cl(B.p.x + s * 7.5, -6, 6), (T[t][3].z > 0 ? -1 : 1) * 1.5, 5 * v, dt);
   // čist put ispred sebe: kontra, trči ravno na gol
   if (s * p.x < 8 && s * mk.x < s * p.x - 0.6 && s * o.x < s * p.x + 0.4)
-    return run(p, s * (GX - 5.8), p.lane * 3.4, 5.1 * v, dt);
+    return run(p, s * (GX - 5.8), p.lane * 3.4, 5.6 * v, dt);
   if (p.lane) {
     if (p.wr > 0) {
       p.wr -= dt;
@@ -122,6 +127,11 @@ function defenders(t, dt) {
     p.idle = me ? (p.idle || 0) + dt : 0;
     const lazy = p.idle > 0.6 ? 0.45 : 1;
     if (p.idle > 2 && B.by.t && d2(B.p, p) < 4) tip('idl', 'Vodi svog braniča, sam se slabo brani', 3);
+    if (p.lag > 0) {
+      p.lag -= dt;
+      go(p, own * 0.6, 0, 2.2, dt);
+      continue;
+    }
     if (playDef(p, t, dt)) continue;
     let m = marks(p, t);
     if (q && q.p) m = p === q.p ? q.h : p === q.mk ? q.m : m;
@@ -153,7 +163,13 @@ function defenders(t, dt) {
       x = p.rx;
       z = p.rz;
     }
-    run(p, x, z, (hb ? (q && q.p === p ? 4.7 : 3.75) : 3.9) * lazy * (t ? LV().sp : 1), dt);
+    run(
+      p,
+      x,
+      z,
+      (own * (x - p.x) > 2.5 ? 5.2 : (hb ? (q && q.p === p ? 4.7 : 3.75) : 3.9) * lazy) * (t ? LV().sp : 1),
+      dt,
+    );
   }
 }
 function loose(dt) {
@@ -217,6 +233,7 @@ function drive(p, s, gd, dt) {
     }
     return run(p, p.x + s * 0.6, p.z + p.sd * 2, 4.7 * L.sp, dt);
   }
+  if (ahead(p) === 0) return run(p, s * (GX - 5), p.z * 0.6, 5.6 * L.sp, dt); // kontra
   if (p.gap > 1.05 || p.go > 0) return run(p, s * (GX - arcX(p.tz) - 0.5), p.tz, (p.go > 0 ? 5.3 : 4.6) * L.sp, dt);
   // nema rupe: priđi braniču na udaljenost za varku
   const d = d2(o, p) || 1,

@@ -61,6 +61,12 @@ function camera(k, rdt = 0) {
     t = V(x, 0.2, FT && FT.wait && !FT.t ? 1.7 : 0.3); // dok biraš akciju, teren se digne iznad kartica
     p = V(x - cdir * 4.2, 10.4, 13.6);
     f = fv(36, 0.42);
+    // dok golman bira kome baciti, vidi se cijelo igralište
+    if (gkHold() || CT || (B.mode === 'pass' && B.from.gk)) {
+      const q = cl(B.p.x * 0.4 + cdir * 2.2, -5, 5);
+      t.set(q, 0, 0.2);
+      p.set(q - cdir * 3.4, 12.6, 16.6);
+    }
   }
   cp.lerp(p, k);
   ct.lerp(t, k);
@@ -190,7 +196,7 @@ function replayEnd() {
   $('hud').classList.remove('rp');
   $('rp').hidden = true;
   tr.forEach((m) => (m.visible = false));
-  kick(next);
+  restart(next, 1.5);
 }
 function replayStep(dt) {
   const q = RP;

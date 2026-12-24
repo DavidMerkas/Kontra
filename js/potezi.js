@@ -22,7 +22,8 @@ const vkFor = () => {
     view !== 'side' ||
     h.vk > 0 ||
     h.stun > 0 ||
-    (FT && FT.wait)
+    (FT && FT.wait) ||
+    CT
   )
     return null;
   const l = field(1).filter((o) => (o.x - h.x) * (GX - h.x) + (o.z - h.z) * -h.z > -0.5);
@@ -112,7 +113,7 @@ function runBall(h, dt) {
     if (h.vk <= 0) h.bo = 0.5;
   } else {
     if (h.bo > 0) h.bo -= dt;
-    go(h, inp.x, inp.z, h.bo > 0 ? 5.4 : 4.7, dt);
+    go(h, inp.x, inp.z, h.bo > 0 ? 5.4 : inMatch() && ahead(h) === 0 ? 5.6 : 4.7, dt); // u kontri se trči brže
   }
 }
 // Varka protivnika: nagne se na krivu stranu, krug pocrveni. Tko tada stisne Kontakt ili potrči za njim, ostane na mjestu.
@@ -281,6 +282,7 @@ function guardStep(dt) {
 }
 const canDef = () =>
     poss === 1 &&
+    !CT &&
     !S &&
     !E &&
     !PEN &&
