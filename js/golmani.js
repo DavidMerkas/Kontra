@@ -46,7 +46,7 @@ function glove(k, z, y, sp, dt) {
 // Položaj gljivice = položaj ruku u golu (krug rastegnut u pravokutnik da se dosegnu kutovi). Blizu lopte malo pomogne.
 
 // na lob golman može skočiti, pa ruke dosegnu iznad prečke
-const topY = () => (B.f && B.f.type === 2 && B.f.s < 0 && kp[0].d < 1.3 ? 2.4 : 1.95);
+const topY = (t = 0) => (B.f && B.f.type === 2 && B.f.s === -dir(t) && kp[t].d < 1.3 ? 2.4 : 1.95);
 function stickGlove(k, lock) {
   const x = inp.x,
     y = -inp.z,
@@ -58,28 +58,58 @@ function stickGlove(k, lock) {
   const f = B.f;
   if (lock && f.u > 0.13 && !B.kd) {
     const d = Math.hypot(f.kz - want.z, f.k.y - want.y);
-    if (d < 0.42) {
-      want.z = lerp(want.z, f.kz, LV().as);
-      want.y = lerp(want.y, f.k.y, LV().as);
+    // pomoć raste postupno, pa ruka nikad ne preskoči sama
+    const a = LV().as * cl((0.62 - d) / 0.3, 0, 1) * cl((f.u - 0.13) / 0.12, 0, 1);
+    want.z = lerp(want.z, f.kz, a);
+    want.y = lerp(want.y, f.k.y, a);
+  }
+}
+// Noga, isto pravilo za oba golmana: dok je ruka dolje i u stranu, noga je ispružena.
+// Trzaj u stranu u visini struka također je izbaci na tren. Iz raskoraka se sporije ide na drugu stranu.
+const LEG = 0.5,
+  legLow = (z, y) => y < 0.92 && Math.abs(z) > 0.6;
+function legStep(k, z, y, dt, me) {
+  const h = k.lh || (k.lh = []);
+  let on = legLow(z, y);
+  if (me) {
+    h.push([real, z]);
+    while (h.length > 2 && h[1][0] < real - 0.15) h.shift();
+    const d = z - h[0][1];
+    if (!(k.leg > -0.2) && Math.abs(d) > 0.85 && Math.abs(z) > 0.8 && d * z > 0 && y < 1.4) k.leg = LEG;
+    if (k.leg > -1) k.leg -= dt;
+    if (k.leg > 0 && z * (k.le > 0 ? k.ls : z) > 0.3 && y < 1.4) on = true;
+  }
+  const s = Math.sign(z) || 1;
+  if (on && k.le > 0 && s !== k.ls) on = false; // prvo povuče jednu nogu, pa tek onda drugu
+  if (on && !(k.le > 0)) {
+    k.ls = s;
+    k.ly = cl(0.42 + (y - 1.1) * 0.45, 0.14, 0.6);
+    if (me) {
+      sweep(260, 720, 0.13);
+      buzz(12);
     }
   }
+  k.le = cl((k.le || 0) + (on ? dt / (me ? 0.1 : LV().ln) : -dt / 0.14), 0, 1);
+  if (on) k.ly += (cl(0.42 + (y - 1.1) * 0.45, 0.14, 0.6) - k.ly) * Math.min(1, dt * 10);
 }
-// Nagli trzaj u stranu = golman izbaci nogu. Pokrije dosta mjesta nisko i sa strane, ali tren ostane u raskoraku.
-const LEG = 0.62;
-function legCheck(k) {
-  const h = k.lh || (k.lh = []);
-  h.push([real, want.z]);
-  while (h.length > 2 && h[1][0] < real - 0.13) h.shift();
-  const d = want.z - h[0][1];
-  if (!(k.leg > -0.35) && Math.abs(d) > 0.85 && Math.abs(want.z) > 0.8 && d * want.z > 0) {
-    k.leg = LEG;
-    k.ls = Math.sign(want.z);
-    k.ly = cl(0.42 + (want.y - 1.1) * 0.45, 0.14, 0.95);
-    sweep(260, 720, 0.13);
-    buzz(12);
-  }
+const legE = (k) => k.le || 0;
+// Brani li golman u ovom trenutku loptu kroz točku z, y? Isti račun crta zeleni krug i odlučuje o obrani.
+const grip = (k, t, f) =>
+  t
+    ? (f.type === 2 ? 0.32 : 0.25) + (f.pen ? 0.1 : 0) + LV().gr + (k.d - 0.6) * 0.11
+    : f.type === 2
+      ? 0.45
+      : 0.33 + (k.d - 0.6) * 0.2;
+function saveBy(k, t, f) {
+  const z = f.kz,
+    y = f.k.y,
+    r = grip(k, t, f),
+    d = Math.hypot(z - k.x, y - k.y);
+  if (d < (t ? LV().cb : LV().ca + 0.02)) return 'ulov';
+  if (d < r) return 'ruka';
+  if (legE(k) > 0.55 && legHit(k, z, y)) return 'noga';
+  return touches(k, z, y, r) ? 'tijelo' : '';
 }
-const legE = (k) => (k.leg > 0 ? cl((LEG - k.leg) / 0.1, 0, 1) * cl(k.leg / 0.14, 0, 1) : 0);
 const canOut = () => view === 'gk' && !B.f && !!(E || PEN || (DR && DR.w && kd() === 'gol'));
 function keepers(dt, rdt) {
   const dt0 = dt;
@@ -94,7 +124,8 @@ function keepers(dt, rdt) {
       k.th += (a - k.th) * (1 - Math.exp(-(t === 0 && view === 'gk' ? 9 * rdt : 6 * dt)));
     }
     gf(k, t);
-    if (k.leg > -1) k.leg -= t === 0 && view === 'gk' ? rdt : dt;
+    let lz = 0,
+      ly = 1.1; // kamo golman želi, po tome ide noga
     if (!lock) {
       let d = 0.6;
       if (t === 1 && S && S.out) d = S.out === 1 ? 3 : S.t < 0.24 ? 1.9 : 0.6;
@@ -114,10 +145,9 @@ function keepers(dt, rdt) {
         want.z = 0;
         want.y = lerp(1.1, 1.35, cl((k.d - 0.6) / 2.4, 0, 1));
       }
-      if (want.m) legCheck(k);
-      if (k.leg > 0 && want.m && Math.abs(want.z) > 0.5 && Math.sign(want.z) === k.ls)
-        k.ly += (cl(0.42 + (want.y - 1.1) * 0.45, 0.14, 0.95) - k.ly) * Math.min(1, rdt * 10);
-      glove(k, cl(want.z, -k.W, k.W), want.y, k.leg > 0 && Math.sign(want.z) !== k.ls ? 4 : 8, rdt);
+      lz = want.z;
+      ly = want.y;
+      glove(k, cl(want.z, -k.W, k.W), want.y, k.le > 0.3 && Math.sign(want.z) !== k.ls ? 4 : 8, rdt);
     } else if (t === 1 && S) {
       const h = S.hist[0] || [0, 0, 1.1],
         u = S.t / T_AIR,
@@ -142,21 +172,29 @@ function keepers(dt, rdt) {
     } else if (t === 1 && lock) {
       const f = B.f,
         dt = dt0 * (f.rs || 1),
+        go_ = (z, y, sp) => {
+          glove(k, z, y, sp, dt);
+          if (f.type !== 2) {
+            lz = z;
+            ly = y;
+          }
+        },
         y = cl(f.type === 1 && f.u < UB ? 0.35 : f.k.y, 0.15, 2.05);
       if (f.type === 2) {
-        if (f.t > 0.24) glove(k, cl(f.kz, -1.6, 1.6), cl(f.k.y, 0.15, 2.3), 4.1, dt);
+        if (f.t > 0.24) go_(cl(f.kz, -1.6, 1.6), cl(f.k.y, 0.15, topY(1)), 4.1);
       } else if (f.plan === 'fake' && k.d < 1.5) {
-        if (f.t > 0.03) glove(k, Math.sign(f.to.z) !== f.sd ? cl(f.kz, -1.6, 1.6) : latGoal(k, f.a, -f.sd), y, 6, dt);
+        if (f.t > 0.03) go_(Math.sign(f.to.z) !== f.sd ? cl(f.kz, -1.6, 1.6) : latGoal(k, f.a, -f.sd), y, 6);
       } else if (f.plan === 'stay' && k.d < 1.5) {
-        if (f.t > 0.09) glove(k, cl(f.kz, -1.6, 1.6), y, 5.3, dt);
-      } else if (f.t > (k.d > 1.5 ? 0.08 : 0.15)) glove(k, cl(f.kz, -1.6, 1.6), y, k.d > 1.5 ? 4.8 : 3.5, dt);
+        if (f.t > 0.09) go_(cl(f.kz, -1.6, 1.6), y, 5.3);
+      } else if (f.t > (k.d > 1.5 ? 0.08 : 0.15)) go_(cl(f.kz, -1.6, 1.6), y, k.d > 1.5 ? 4.8 : 3.5);
     } else if (p.ct > 0.3);
     else glove(k, 0, 1.1 + Math.sin(time * 3 + t) * 0.05, 3, dt);
+    legStep(k, lz, ly, t === 0 && view === 'gk' ? rdt : dt, !t && view === 'gk');
     k.b += (k.x * 0.62 - k.b) * (1 - Math.exp(-10 * (t === 0 && view === 'gk' ? Math.max(dt, rdt * 0.8) : dt)));
     p.x = k.px + k.vx * k.b;
     p.z = k.pz + k.vz * k.b;
     p.yaw = Math.atan2(k.ux, k.uz);
-    const hop = t === 0 ? Math.max(0, k.y - 1.9) : 0;
+    const hop = Math.max(0, k.y - 1.9);
     p.c.g.position.set(p.x, hop, p.z);
     p.c.g.rotation.y = p.yaw;
     if (B.mode === 'held' && B.by === p && !(p.ct > 0.14)) pose(p.c, { arm: B.t < 0.25 ? 0 : 1, t: time });

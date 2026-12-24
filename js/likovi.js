@@ -874,7 +874,19 @@ const A = mkT(0),
   field = (t) => squad(t).filter((p) => !(p.out > 0) && !p.off),
   gkOf = (t) => T[t][4],
   dir = (t) => (t ? -1 : 1);
-const kp = [0, 1].map(() => ({ x: 0, y: 1, b: 0, d: 0.6, th: 0, mem: 0.12, cor: [0, 0] }));
+const kp = [0, 1].map(() => ({
+  x: 0,
+  y: 1,
+  b: 0,
+  d: 0.6,
+  th: 0,
+  mem: 0.12,
+  cor: [0, 0],
+  leg: -1,
+  le: 0,
+  ls: 1,
+  ly: 0.4,
+}));
 const ring = (r, w, c) => {
   const m = new THREE.Mesh(
     new THREE.RingGeometry(r - w, r, 32),

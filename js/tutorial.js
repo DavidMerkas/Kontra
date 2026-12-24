@@ -360,6 +360,7 @@ function leap(p, s, dt) {
 }
 function botShot(p, pen) {
   want.m = false;
+  hold = 0;
   E = { p, pen, zi: !pen && zicer(p, 0), t: 0, fake: Math.random() < 0.25 };
   E.pre = E.pre0 = pen ? 0.35 : mode === 'igra' ? (seenGk++ < 3 ? 1.5 : 1.05) * LV().pre : 0.6;
   view = 'gk';
@@ -382,7 +383,7 @@ function botShot(p, pen) {
   }
   if (pen) return;
   if (E.zi && Math.abs(p.z) < 4) tip('iz', touch ? 'Drži Izađi i zatvori kut' : 'Drži klik i zatvori kut', 3);
-  else if (tips.gk) tip('leg', 'Trzaj u stranu izbaci nogu', 3);
+  else if (tips.gk) tip('leg', 'Dolje u stranu ide noga', 3);
   else tip('gk', 'Ruke na crveni krug', 3);
 }
 let pv = 'side',

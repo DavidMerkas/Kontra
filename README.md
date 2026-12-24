@@ -22,7 +22,7 @@ Pravilo za boje: **bijelo** si ti, **zeleno** znači sad, **crveno** je opasnost
 | Akcija nakon faula | tap na karticu | 1, 2, 3 |
 | Šut | Šut, pa tap u kut gola | miš |
 | Obrana (faul, presijecanje) | Kontakt | klik |
-| Golman | gljivica vodi ruke, trzaj u stranu = noga, Izađi | miš |
+| Golman | gljivica vodi ruke, dolje u stranu ili trzaj = noga, Izađi | miš |
 
 Tutorial u igri prolazi sve to korak po korak.
 

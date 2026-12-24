@@ -2,6 +2,11 @@
 
 const VERZIJE = [
   [
+    '1.7',
+    '24. 12. 2026.',
+    'Oba golmana imaju iste pokrete: noga, skok i hvatanje. Noga ide čim povučeš dolje u stranu, a zeleni krug uvijek znači obranu',
+  ],
+  [
     '1.6',
     '23. 12. 2026.',
     'Kontakt je uvijek faul, lopta se uzima samo presijecanjem dodavanja. Nova pasivna igra: nakon trećeg faula ili predugog napada mora se pucati',

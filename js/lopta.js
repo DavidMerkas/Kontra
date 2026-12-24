@@ -362,26 +362,30 @@ function ball(dt) {
       f.bn = 1;
       thud(120, 0.4, 0.2);
     }
+    // ako je krug bio zelen u zadnjem trenu prije lopte, i to je obrana
+    if (!df && f.u < f.uk) f.pre = saveBy(kp[0], 0, f) || (f.uk - f.u < 0.05 ? f.pre : '');
     if (!B.kd && f.u >= f.uk) {
       B.kd = true;
-      const gr =
-          (df ? (f.type === 2 ? 0.32 : 0.25) : f.type === 2 ? 0.45 : 0.33) +
-          (df && f.pen ? 0.1 : 0) +
-          (df ? LV().gr : 0) +
-          (df ? (kp[df].d - 0.6) * 0.11 : f.type === 2 ? 0 : (kp[df].d - 0.6) * 0.2),
-        K = kp[df];
-      const lg = df === 0 && legE(K) > 0.55 && legHit(K, f.kz, f.k.y);
-      if (touches(K, f.kz, f.k.y, gr) || lg) {
+      const K = kp[df],
+        gr = grip(K, df, f),
+        how_ = saveBy(K, df, f) || f.pre,
+        lg = how_ === 'noga';
+      if (how_) {
         B.p.copy(f.k);
         thud(200, 0.8, 0.6);
-        if (df === 0 && Math.hypot(f.kz - K.x, f.k.y - K.y) < LV().ca + 0.02) {
-          add(gkOf(0), 'sv');
-          if (M && !SO) M.ct++;
-          const g = gkOf(0);
+        if (how_ === 'ulov') {
+          const g = gkOf(df);
+          add(g, 'sv');
           B.f = null;
           give(g, 1);
           g.ct = 0.55;
           hold = 0.7;
+          if (df) {
+            thud(90, 0.7, 0.8);
+            shout('Ulovio je!', '#a9b8e0');
+            return;
+          }
+          if (M && !SO) M.ct++;
           stopF = calm ? 0 : 0.16;
           last3 = { p: f.k.clone(), t: 0.5, c: 0x3dff7c };
           thud(90, 0.7, 0.8);
@@ -394,16 +398,20 @@ function ball(dt) {
         }
         // odbijanje: što je dalje od sredine ruke ili noge, to više skrene u stranu
         const iv = velAt(f, f.uk).length(),
-          cz = lg ? K.b + K.ls * 1.05 : Math.abs(f.kz - K.b) < 0.25 && f.k.y < 1.74 ? K.b : K.x,
-          cy = lg ? K.ly : cz === K.b ? 1 : K.y,
+          bod = how_ === 'tijelo',
+          cz = lg ? K.b + K.ls * 1.05 : bod ? K.b : K.x,
+          cy = lg ? K.ly : bod ? 1 : K.y,
           q = cl((f.kz - cz) / gr, -1, 1) || rnd(-0.5, 0.5),
           w = cl((f.k.y - cy) / gr, -1, 1),
-          fw = iv * rnd(0.14, 0.32) * (1.15 - Math.abs(q) * 0.6),
-          sd = iv * q * rnd(0.3, 0.45);
-        free(K.ux * fw + K.vx * sd, Math.max(0.6, 1.6 + w * iv * 0.2), K.uz * fw + K.vz * sd);
+          // pogodak u sredinu ruke ili tijela umrtvi loptu pred golmanom, a rub je skrene u stranu
+          e = Math.min(1, Math.hypot(q, w * 0.6)),
+          soft = !lg && e < 0.62,
+          fw = iv * (soft ? 0.06 : rnd(0.1, 0.18) * (1.15 - Math.abs(q) * 0.6)),
+          sd = iv * q * (soft ? 0.05 : rnd(0.32, 0.45));
+        free(K.ux * fw + K.vx * sd, soft ? 0.6 : Math.max(0.6, 1.6 + w * iv * 0.2), K.uz * fw + K.vz * sd);
         B.lt = df;
         B.gkt = 1;
-        if (df === 0 && mode === 'igra' && !SO && Math.random() < 0.4) {
+        if (df === 0 && !soft && mode === 'igra' && !SO && Math.random() < 0.4) {
           const m = near(field(0), B.p),
             x = m.x - B.p.x,
             z = m.z - B.p.z,
@@ -422,7 +430,7 @@ function ball(dt) {
           cheer = 1;
           burst(B.p.x, B.p.y, B.p.z, 22);
           if (!calm) shake = 0.16;
-        } else shout('Obranio!', '#a9b8e0');
+        } else shout(lg ? 'Obranio nogom!' : 'Obranio!', '#a9b8e0');
         return;
       }
       if (df === 0) {

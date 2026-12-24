@@ -397,7 +397,7 @@ function how() {
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
           [
             'Golman',
-            'Gljivica vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Izađi zatvara kut',
+            'Gljivica vodi ruke, točno na loptu je hvatanje. Dolje u stranu ili nagli trzaj ispruži nogu. Izađi zatvara kut',
           ],
         ]
       : [
@@ -415,7 +415,7 @@ function how() {
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
           [
             'Golman',
-            'Miš vodi ruke, točno na loptu je hvatanje. Nagli trzaj u stranu izbaci nogu. Drži klik da istrčiš van',
+            'Miš vodi ruke, točno na loptu je hvatanje. Dolje u stranu ili nagli trzaj ispruži nogu. Drži klik da istrčiš van',
           ],
         ]
   )
@@ -677,7 +677,7 @@ let last = performance.now(),
 function frame(n) {
   if (!loop) return;
   quality(n - last);
-  const dt = Math.min(0.05, (n - last) / 1000);
+  const dt = cl((n - last) / 1000, 0, 0.05);
   last = n;
   const k = Math.max(1, Math.ceil(dt / 0.017));
   for (let i = 0; i < k; i++) step(dt / k);

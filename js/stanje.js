@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, ln koliko mu treba da ispruži nogu, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -14,6 +14,8 @@ const DF = [
       rs: 0.86,
       pr: 1.4,
       ca: 0.18,
+      cb: 0.07,
+      ln: 0.38,
       as: 0.38,
       rd: 0.6,
       q: 0.2,
@@ -29,9 +31,11 @@ const DF = [
       du: 0.93,
       pre: 1,
       gr: 0.045,
-      rs: 1.18,
+      rs: 1.1,
       pr: 0.92,
       ca: 0.15,
+      cb: 0.1,
+      ln: 0.24,
       as: 0.28,
       rd: 1.1,
       q: 0.4,
@@ -46,10 +50,12 @@ const DF = [
       aim: 0.82,
       du: 0.77,
       pre: 0.75,
-      gr: 0.13,
-      rs: 1.6,
+      gr: 0.11,
+      rs: 1.45,
       pr: 0.65,
       ca: 0.12,
+      cb: 0.13,
+      ln: 0.18,
       as: 0.1,
       rd: 1.8,
       q: 0.5,
@@ -69,6 +75,8 @@ const DF = [
     rs: 1,
     pr: 1,
     ca: 0.15,
+    cb: 0.1,
+    ln: 0.24,
     as: 0.28,
     rd: 1,
     q: 0.24,

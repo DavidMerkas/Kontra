@@ -413,8 +413,8 @@ function step(rdt) {
   {
     const k = kp[0],
       g = view === 'gk' && !dead && (E || PEN || B.f || (DR && DR.w)),
-      rr = 0.33 + (k.d - 0.6) * 0.2,
-      hit = mk && Math.hypot(f.kz - k.x, f.k.y - k.y) < rr;
+      rr = f && f.s < 0 ? grip(k, 0, f) : 0.33 + (k.d - 0.6) * 0.2,
+      hit = mk && !!saveBy(k, 0, f);
     for (const m of [covF, covR]) {
       m.visible = !!g;
       if (g) {
@@ -478,7 +478,7 @@ function step(rdt) {
     aim.position.copy(f.k);
     aim.scale.setScalar(0.2 + (f.uk - f.u) * 0.5);
     const k = kp[0],
-      hit = Math.hypot(f.kz - k.x, f.k.y - k.y) < 0.33 + (k.d - 0.6) * 0.2;
+      hit = !!saveBy(k, 0, f);
     aim.r.material.color.setHex(hit ? 0x3dff7c : 0xff2a3a);
     aim.g.material.color.setHex(hit ? 0x3dff7c : 0xff2a3a);
     aim.g.visible = true;
