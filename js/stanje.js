@@ -15,9 +15,9 @@ const DF = [
       pr: 1.4,
       ca: 0.18,
       cb: 0.07,
-      fk: 0.3,
+      fk: 0.4,
       ft: 0.44,
-      fn: 0.5,
+      fn: 0.8,
       vi: 0.13,
       er: 0.16,
       co: 0.95,
@@ -32,21 +32,21 @@ const DF = [
       hp: 0.6,
     },
     {
-      sp: 1.04,
+      sp: 1.02,
       th: 0.28,
       aim: 0.7,
-      du: 0.88,
+      du: 0.95,
       pre: 1,
       gr: 0.045,
       rs: 1.1,
       pr: 0.92,
       ca: 0.15,
       cb: 0.1,
-      fk: 0.45,
+      fk: 0.42,
       ft: 0.36,
-      fn: 1.1,
+      fn: 1.6,
       vi: 0.16,
-      er: 0.1,
+      er: 0.125,
       co: 1.18,
       um: 0.48,
       ln: 0.24,
@@ -59,7 +59,7 @@ const DF = [
       hp: 0.32,
     },
     {
-      sp: 1.13,
+      sp: 1.1,
       th: 0.2,
       aim: 0.82,
       du: 0.79,
@@ -69,9 +69,9 @@ const DF = [
       pr: 0.65,
       ca: 0.12,
       cb: 0.13,
-      fk: 0.6,
+      fk: 0.55,
       ft: 0.3,
-      fn: 1.8,
+      fn: 3.4,
       vi: 0.21,
       er: 0.07,
       co: 1.24,
@@ -200,7 +200,9 @@ function kick(t) {
   rN = 0;
   RQ = null;
   vkCd = 0;
-  all.forEach((p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = p.bt = p.fc = p.vw = 0));
+  all.forEach(
+    (p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = p.bt = p.fc = p.vw = p.go = p.dt_ = p.idle = 0),
+  );
   GRB = FT = CEL = null;
   $('ak').hidden = true;
   all.forEach((p) => {

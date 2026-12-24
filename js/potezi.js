@@ -130,7 +130,11 @@ function botFeint(p, dt) {
       }
       press = 0;
     }
-    if (p.vk <= 0) p.think = Math.min(p.think, 0.08);
+    if (p.vk <= 0) {
+      p.think = Math.min(p.think, 0.08);
+      p.go = 1.1; // prošao ga je, pa ide do kraja
+      p.dt_ = 0;
+    }
     return true;
   }
   p.fc = (p.fc || 0) - dt;
@@ -148,7 +152,7 @@ function botFeint(p, dt) {
   if (Math.abs(p.z) > HW - 2.2) sd = fx * p.z > 0 ? -1 : 1; // uz crtu prolazi prema sredini
   startVk(p, fx, fz, sd, L.ft, 0.36);
   p.vo = o;
-  p.fc = rnd(2.5, 4.5);
+  p.fc = rnd(1.8, 3.2);
   o.bt = time + 6; // isti branič ne dobije dvije zaredom
   sweep(600, 1200, 0.12);
   if (o === ctrl) tip('bvk', 'Varka! Čekaj da krug opet pozeleni', 2);
