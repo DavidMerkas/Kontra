@@ -175,6 +175,7 @@ function step(rdt) {
       if (GRB && (p === GRB.o || p === GRB.v));
       else if (CEL && p === CEL.p);
       else if (p.fall > 0);
+      else if (p.vk > 0) look(p, p.x + p.vd.fx, p.z + p.vd.fz, dt * 1.6);
       else if (p.mood) look(p, p.x * 0.5, 9, dt);
       else if (poss !== p.t || B.mode === 'free' || (p.piv && !has && d2(p, B.p) < 12)) look(p, B.p.x, B.p.z, dt);
       else if (v > 0.6) look(p, p.x + p.vx, p.z + p.vz, dt);
@@ -236,8 +237,26 @@ function step(rdt) {
     }
     if (p.mood === 'yay' && !calm && !(CEL && CEL.p === p)) p.h = Math.abs(Math.sin(time * 8 + p.lane)) * 0.3;
     if (o.run === null) delete o.run;
+    // naginjanje: tijelo ide u zavoj, unatrag kad koči i naprijed kad kreće
+    {
+      const q = dt > 0 ? 1 - Math.exp(-9 * dt) : 0,
+        lx = Math.cos(p.yaw),
+        lz = -Math.sin(p.yaw),
+        ax = dt > 0 ? (p.vx - (p.ox || 0)) / dt : 0,
+        az = dt > 0 ? (p.vz - (p.oz || 0)) / dt : 0;
+      p.bs = (p.bs || 0) + (cl((ax * lx + az * lz) * 0.011, -0.2, 0.2) - (p.bs || 0)) * q;
+      p.bf = (p.bf || 0) + (cl((ax * -lz + az * lx) * 0.007, -0.12, 0.12) - (p.bf || 0)) * q;
+      p.ox = p.vx;
+      p.oz = p.vz;
+      o.bs = p.bs;
+      o.bf = p.bf;
+    }
     pose(p.c, o);
-    ease(p.c, dt, p.rel > 0 ? 34 : shooting ? 26 : 20);
+    // varka iz snimke, na kraju se stopi u trčanje
+    p.vw = p.vk > 0 ? 1 : Math.max(0, (p.vw || 0) - dt / 0.18);
+    if (p.vw > 0 && !shooting && p.vd && !(p.fall > 0) && !p.mood) klip(p.c, 'varka', vkU(p), p.vs, p.vw);
+    p.lk = cl((p.lk || 0) + (p.vk > 0 && p.vs < 0 ? dt : -dt) / 0.12, 0, 1);
+    ease(p.c, dt, p.rel > 0 ? 34 : p.vk > 0 ? 30 : shooting ? 26 : 20);
     p.c.g.position.set(p.x, p.h + lay * 0.13, p.z);
     p.c.g.rotation.order = 'YXZ';
     p.c.g.rotation.y = p.yaw;
@@ -316,7 +335,7 @@ function step(rdt) {
     const h = B.by,
       cn = canContact(),
       d = cn ? d2(ctrl, h) : 9,
-      ok = cn && d < REACH && clean(ctrl, h),
+      ok = cn && d < REACH && clean(ctrl, h) && !(h.vk > 0 && faking(h)),
       cut = !cn && canDef() && !!cutAt(ctrl);
     rC.visible = cn && d < REACH;
     if (rC.visible) {

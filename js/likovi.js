@@ -3,6 +3,7 @@
 /* ---------- likovi ---------- */
 const UP = V(0, 1, 0),
   Q = new THREE.Quaternion(),
+  QT = new THREE.Quaternion(),
   D = V(0, 0, 0),
   J = ['pel', 'che', 'hed', 'lh', 'rh', 'le', 're', 'lf', 'rf', 'lk', 'rk'];
 // Dijelovi tijela se spajaju u gotove komade s bojom u vrhovima: malo poziva crtanja, isti izgled.
@@ -553,7 +554,8 @@ function person(k, c, S) {
   sh.rotation.x = -Math.PI / 2;
   sh.renderOrder = 1;
   scene.add(sh);
-  const o = { g, m, sh, w, j: {}, t: {} };
+  // tw i hw su okret ramena i kukova oko uspravne osi
+  const o = { g, m, sh, w, gk: !!k.gk, j: { tw: 0, hw: 0 }, t: { tw: 0, hw: 0 } };
   J.forEach((n) => {
     o.j[n] = V(0, 1, 0);
     o.t[n] = V(0, 1, 0);
@@ -592,7 +594,12 @@ function draw(c) {
     b = j.che;
   D.copy(b).sub(a).normalize();
   Q.setFromUnitVectors(UP, D);
+  QT.setFromAxisAngle(UP, j.tw);
+  Q.multiply(QT);
+  QT.setFromAxisAngle(UP, j.hw);
   m.tor.quaternion.copy(Q);
+  m.hip.quaternion.copy(QT);
+  m.head.rotation.y = j.tw * 0.25;
   m.tor.position.copy(a);
   m.hip.position.copy(a);
   m.head.position.copy(j.hed);
@@ -605,13 +612,21 @@ function draw(c) {
       sh = V(x * 0.2 * lerp(1, c.w, 0.95), 0.025, 0)
         .applyQuaternion(Q)
         .add(b),
-      hp = V(x * 0.094 * lerp(1, c.w, 0.9), -0.03, 0).add(a),
+      hp = V(x * 0.094 * lerp(1, c.w, 0.9), -0.03, 0)
+        .applyQuaternion(QT)
+        .add(a),
       h = j[s + 'h'],
       f = j[s + 'f'],
       e = j[s + 'e'],
       k = j[s + 'k'];
-    ik(sh, h, 0.295, V(x * 0.7, -0.5, -0.6), e);
-    ik(hp, f, 0.43, V(x * 0.2, 0.1, 1), k);
+    // ruka se ne rasteže preko svoje duljine
+    if (!c.gk) {
+      D.copy(h).sub(sh);
+      const n = D.length();
+      if (n > 0.66) h.copy(sh).addScaledVector(D, 0.66 / n);
+    }
+    ik(sh, h, 0.295, V(x * 0.7, -0.5, -0.6).applyAxisAngle(UP, j.tw), e);
+    ik(hp, f, 0.43, V(x * 0.2, 0.1, 1).applyAxisAngle(UP, j.hw * 0.6), k);
     seg(m[s + 'ua'], sh, e, 0.29);
     seg(m[s + 'fa'], e, h, 0.29);
     seg(m[s + 'th'], hp, k, 0.43);
@@ -632,11 +647,15 @@ function draw(c) {
 }
 const snap = (c) => {
     J.forEach((k) => c.j[k].copy(c.t[k]));
+    c.j.tw = c.t.tw;
+    c.j.hw = c.t.hw;
     draw(c);
   },
   ease = (c, dt, r = 18) => {
     const k = 1 - Math.exp(-r * dt);
     J.forEach((n) => c.j[n].lerp(c.t[n], k));
+    c.j.tw += (c.t.tw - c.j.tw) * k;
+    c.j.hw += (c.t.hw - c.j.hw) * k;
     draw(c);
   };
 const ARM = [
@@ -645,6 +664,7 @@ const ARM = [
   [-0.24, 2.14, 0.36],
   [0.16, 1.1, 0.46],
 ];
+const ARMT = [0, -0.75, 0.05, 0.75];
 function pose(c, o) {
   c.dr = o.drib != null;
   const t = c.t,
@@ -653,20 +673,34 @@ function pose(c, o) {
     w = o.lean || 0,
     b = mv ? Math.abs(Math.sin(ph)) * 0.05 : Math.sin((o.t || 0) * 2.6) * 0.012,
     cr = o.low ? 0.1 : 0;
+  t.tw = t.hw = 0;
   t.pel.set(0, 0.89 + b - cr, 0);
   t.che.set(0, 1.38 + b - cr * 1.2, mv ? 0.09 + w * 0.1 : 0.04 + cr);
   t.hed.set(0, 1.7 + b - cr * 1.2, mv ? 0.15 + w * 0.12 : 0.08 + cr);
   if (mv) {
     const f = 0.3 + w * 0.22;
-    t.lf.set(0.09, 0.08 + Math.max(0, Math.cos(ph)) * (0.16 + w * 0.24), Math.sin(ph) * f);
-    t.rf.set(-0.09, 0.08 + Math.max(0, -Math.cos(ph)) * (0.16 + w * 0.24), -Math.sin(ph) * f);
-    t.lh.set(0.3, 1.12 + Math.max(0, -Math.sin(ph)) * 0.12, -Math.sin(ph) * 0.3 + 0.14);
-    t.rh.set(-0.3, 1.12 + Math.max(0, Math.sin(ph)) * 0.12, Math.sin(ph) * 0.3 + 0.14);
+    // stopalo se iza tijela visoko podigne, a naprijed ide nisko; ramena idu suprotno od kukova
+    const si = Math.sin(ph),
+      co = Math.cos(ph),
+      up = 0.15 + w * 0.26;
+    t.lf.set(0.08, 0.08 + Math.max(0, co) * up * (1.25 - si * 0.5), si * f);
+    t.rf.set(-0.08, 0.08 + Math.max(0, -co) * up * (1.25 + si * 0.5), -si * f);
+    t.lh.set(0.27 - Math.max(0, -si) * 0.08, 1.1 + Math.max(0, -si) * 0.2, -si * 0.34 + 0.1);
+    t.rh.set(-0.27 + Math.max(0, si) * 0.08, 1.1 + Math.max(0, si) * 0.2, si * 0.34 + 0.1);
+    t.tw = si * (0.14 + w * 0.2);
+    t.hw = -si * (0.12 + w * 0.14);
   } else {
     t.lf.set(0.19 + cr, 0.08, 0.05);
     t.rf.set(-0.19 - cr, 0.08, -0.05);
     t.lh.set(0.36, 1.06, 0.26);
     t.rh.set(-0.36, 1.06, 0.26);
+  }
+  if (o.bs != null) {
+    t.pel.x += o.bs * 0.45;
+    t.che.x += o.bs;
+    t.hed.x += o.bs * 1.25;
+    t.che.z += o.bf;
+    t.hed.z += o.bf * 1.3;
   }
   if (o.air) {
     t.lf.set(0.08, 0.1, -0.22);
@@ -679,9 +713,13 @@ function pose(c, o) {
     if (!mv || o.arm > 0.5)
       t.lh.set(...(o.arm < 0.5 ? [0.12, 1.2, 0.36] : o.arm < 1.8 ? [0.32, 1.6, 0.42] : [0.4, 1.15, -0.1]));
     t.che.z += o.arm > 1.8 ? 0.12 : o.arm > 0.6 ? -0.05 : 0;
+    // šut dolazi iz trupa: ramena natrag u zamahu, pa kroz loptu
+    t.tw = lerp(ARMT[i], ARMT[i + 1], f);
+    t.hw = t.tw * 0.35;
   }
   if (o.drib != null) {
     t.rh.set(-0.33, Math.max(0.84, o.drib + 0.12), 0.42);
+    t.tw *= 0.5;
     t.lh.set(0.34, 1.14, 0.3);
     t.che.y -= 0.03;
     t.che.z += 0.05;
@@ -756,6 +794,8 @@ function pose(c, o) {
   }
 }
 function keep(c, lx, ly, lb, le = 0, ls = 1, lf = 0.4) {
+  c.t.tw = cl((lb - lx) * 0.35, -0.4, 0.4);
+  c.t.hw = 0;
   const t = c.t,
     dx = lx - lb,
     s = dx >= 0 ? 1 : -1,

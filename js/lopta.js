@@ -230,7 +230,16 @@ function ball(dt) {
   if (B.mode === 'held') {
     const p = B.by;
     const dr =
-      on && !p.gk && !S && !E && !PEN && !dead && !(stopT > 0) && !(FT && FT.wait) && Math.hypot(p.vx, p.vz) > 0.9;
+      on &&
+      !p.gk &&
+      !(p.vk > 0) &&
+      !S &&
+      !E &&
+      !PEN &&
+      !dead &&
+      !(stopT > 0) &&
+      !(FT && FT.wait) &&
+      Math.hypot(p.vx, p.vz) > 0.9;
     p.db = cl((p.db || 0) + (dr ? 6 : -8) * dt, 0, 1);
     const h0 = hand(p);
     if (p.db > 0) {

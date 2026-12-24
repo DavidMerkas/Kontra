@@ -11,6 +11,7 @@ const FILES = [
   'js/teren.js',
   'js/mreza.js',
   'js/likovi.js',
+  'js/pokreti.js',
   'js/zvuk.js',
   'js/stanje.js',
   'js/kretanje.js',

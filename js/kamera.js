@@ -80,7 +80,7 @@ function camera(k, rdt = 0) {
 /* ---------- usporena snimka ---------- */
 // Pamti zadnje ~3 s igre (položaj svakog zgloba i lopte), pa ih nakon gola vrti sporije iz druge kamere.
 const RN = 230,
-  RC = 40,
+  RC = 42,
   RS = 4 + 10 * RC,
   RB = new Float32Array(RN * RS);
 let rN = 0,
@@ -112,6 +112,8 @@ function rec() {
       RB[o++] = v.z;
     }
     RB[o++] = g.rotation.x;
+    RB[o++] = p.c.j.tw;
+    RB[o++] = p.c.j.hw;
   }
 }
 const rF = (i) => (i % RN) * RS,
@@ -222,6 +224,8 @@ function replayStep(dt) {
     c.dr = RB[x + 5] > 0;
     c.sh.position.set(L(1), 0.015, L(3));
     J.forEach((n, m) => c.j[n].set(L(6 + m * 3), L(7 + m * 3), L(8 + m * 3)));
+    c.j.tw = L(40);
+    c.j.hw = L(41);
     draw(c);
   });
   rBall(q.t, ballM.position);

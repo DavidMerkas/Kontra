@@ -431,7 +431,14 @@ function botShotStep(dt) {
 }
 const hand = (p) => {
   p.c.g.updateMatrixWorld();
-  return p.c.g.localToWorld(p.c.j.rh.clone().add(V(0, 0.13, 0.07)));
+  const j = p.c.j;
+  // u zrcalnoj varki lopta je u lijevoj ruci
+  return p.c.g.localToWorld(
+    j.rh
+      .clone()
+      .lerp(j.lh, p.lk || 0)
+      .add(V(0, 0.13, 0.07)),
+  );
 };
 function fire(p, to, v, dur, type = 0) {
   p.db = 0;

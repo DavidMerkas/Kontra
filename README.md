@@ -45,6 +45,7 @@ Otvori `index.html` u pregledniku. Nema instalacije ni builda.
 | `js/potezi.js` | varka, kontakt, prekršaji |
 | `js/botovi.js` | odluke botova i pivot |
 | `js/akcije.js` | zaustavljanje, slaganje ekipa, križanje, blok pivota, krilo |
+| `js/pokreti.js` | snimljeni pokreti (točke zglobova) |
 | `js/strijelac.js` | protivnički strijelci koji uče gdje te probijaju |
 | `js/pasiv.js` | pasivna igra |
 | `js/sut.js` | tvoj šut |

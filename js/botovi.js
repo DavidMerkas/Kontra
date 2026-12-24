@@ -170,6 +170,7 @@ function botPiv(p, dt) {
   }
 }
 function botBall(p, dt) {
+  if (botFeint(p, dt)) return;
   if (botPlay(p, dt)) return;
   if (p.piv) return botPiv(p, dt);
   const s = dir(1),

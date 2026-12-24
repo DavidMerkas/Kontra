@@ -48,8 +48,7 @@ function feint() {
   }
   let sd = (o.x - h.x) * -fz + (o.z - h.z) * fx > 0 ? -1 : 1;
   if (Math.abs(h.z) > HW - 1.4) sd = fx * sd * h.z > 0 ? -sd : sd;
-  h.vk = 0.46;
-  h.vd = { fx, fz, px: -fz * sd, pz: fx * sd };
+  startVk(h, fx, fz, sd, 0.26, 0.36);
   vkCd = vkM = ok ? 1.4 : 2;
   sweep(700, 1500, 0.16);
   buzz(15);
@@ -82,23 +81,88 @@ function feint() {
     else tip(0, why, 1.6);
   }
 }
+// Pokret varke: vf je lažni dio (zamah na krivu stranu), vb pravi prolaz. Slika dolazi iz snimljenog pokreta.
+function startVk(h, fx, fz, sd, vf, vb) {
+  h.vd = { fx, fz, px: -fz * sd, pz: fx * sd };
+  h.vk = vf + vb;
+  h.vb = vb;
+  h.vf = vf;
+  h.vs = h.vd.px * fz - h.vd.pz * fx > 0 ? 1 : -1; // prolazi li na svoju lijevu stranu
+  h.vw = 1;
+}
+const faking = (h) => h.vk > (h.vb || 0);
+function vkMove(h, dt, k) {
+  h.vk -= dt;
+  const v = h.vd,
+    a = faking(h);
+  go(
+    h,
+    a ? -v.px * 0.8 + v.fx * 0.2 : v.px * 0.72 + v.fx * 0.7,
+    a ? -v.pz * 0.8 + v.fz * 0.2 : v.pz * 0.72 + v.fz * 0.7,
+    (a ? 3.4 : 6.6) * k,
+    dt,
+  );
+}
+// gdje je u snimci: 0 do 0.44 je zamah, ostatak prolaz
+const vkU = (h) =>
+  faking(h) ? lerp(0.1, 0.44, 1 - (h.vk - h.vb) / h.vf) : lerp(0.44, 0.93, 1 - Math.max(0, h.vk) / h.vb);
 function runBall(h, dt) {
   if (h.vk > 0) {
-    h.vk -= dt;
-    const v = h.vd,
-      a = h.vk > 0.3;
-    go(
-      h,
-      a ? -v.px * 0.9 + v.fx * 0.15 : v.px * 0.7 + v.fx * 0.72,
-      a ? -v.pz * 0.9 + v.fz * 0.15 : v.pz * 0.7 + v.fz * 0.72,
-      a ? 5.2 : 7,
-      dt,
-    );
+    vkMove(h, dt, 1);
     if (h.vk <= 0) h.bo = 0.5;
   } else {
     if (h.bo > 0) h.bo -= dt;
     go(h, inp.x, inp.z, h.bo > 0 ? 5.4 : 4.7, dt);
   }
+}
+// Varka protivnika: nagne se na krivu stranu, krug pocrveni. Tko tada stisne Kontakt ili potrči za njim, ostane na mjestu.
+function botFeint(p, dt) {
+  const L = LV();
+  if (p.vk > 0) {
+    const was = faking(p);
+    vkMove(p, dt, 0.92 * L.sp);
+    if (was && !faking(p)) {
+      const o = p.vo,
+        d = p.vd;
+      if (o && !(o.stun > 0) && d2(o, p) < 2.4) {
+        const me = o === ctrl;
+        if (me ? -(o.vx * d.px + o.vz * d.pz) > 1.6 : Math.random() < L.fk) fooled(o, p, me);
+      }
+      press = 0;
+    }
+    if (p.vk <= 0) p.think = Math.min(p.think, 0.08);
+    return true;
+  }
+  p.fc = (p.fc || 0) - dt;
+  if (p.fc > 0 || p.piv || safe > 0 || (FT && !FT.wait && FT.k)) return false;
+  const o = near(field(0), p),
+    d = d2(o, p),
+    s = dir(1),
+    gd = Math.hypot(p.x - s * GX, p.z);
+  if (d < 1 || d > 1.95 || gd > 10.5 || gd < 5.4 || o.stun > 0 || o.bt > time || !front(o, p)) return false;
+  if (Math.random() > L.fn * dt) return false;
+  const n = gd || 1,
+    fx = (s * GX - p.x) / n,
+    fz = -p.z / n;
+  let sd = Math.random() < 0.5 ? 1 : -1;
+  if (Math.abs(p.z) > HW - 2.2) sd = fx * p.z > 0 ? -1 : 1; // uz crtu prolazi prema sredini
+  startVk(p, fx, fz, sd, L.ft, 0.36);
+  p.vo = o;
+  p.fc = rnd(2.5, 4.5);
+  o.bt = time + 6; // isti branič ne dobije dvije zaredom
+  sweep(600, 1200, 0.12);
+  if (o === ctrl) tip('bvk', 'Varka! Čekaj da krug opet pozeleni', 2);
+  return true;
+}
+function fooled(o, h, me) {
+  o.stun = 0.7;
+  o.cut = 0;
+  o.vx = -h.vd.px * 3.4;
+  o.vz = -h.vd.pz * 3.4;
+  if (!me) return;
+  shout('Nasjeo si!', '#a9b8e0', 'Pričekaj zeleni krug');
+  thud(80, 0.5, 0.4);
+  buzz([20, 30, 20]);
 }
 
 /* ---------- kontakt botova ---------- */
@@ -181,6 +245,7 @@ function contact() {
     d = d2(p, q) || 1;
   p.vx += ((q.x - p.x) / d) * (near_ ? 6 : 9);
   p.vz += ((q.z - p.z) / d) * (near_ ? 6 : 9);
+  if (near_ && !TU && h.vk > 0 && faking(h)) return fooled(p, h, true);
   if (!near_) {
     p.cut = 0.42; // promašaj te na trenutak ostavi na mjestu
     return;

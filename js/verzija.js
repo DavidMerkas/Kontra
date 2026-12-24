@@ -2,6 +2,11 @@
 
 const VERZIJE = [
   [
+    '1.9',
+    '24. 12. 2026.',
+    'Varka iz pravog videa, i protivnici je sad rade. Novo kretanje: okret ramena i kukova, naginjanje u zavoju, zamah iz trupa',
+  ],
+  [
     '1.8',
     '24. 12. 2026.',
     'Strijelci uče: pamte gdje te probijaju i gađaju tvoja slaba mjesta, a u Statistici vidiš koja su. Tri prava vanjska umjesto dvojice koji stoje u kutu',
