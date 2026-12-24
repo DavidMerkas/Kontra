@@ -4,6 +4,7 @@
 const UP = V(0, 1, 0),
   Q = new THREE.Quaternion(),
   QT = new THREE.Quaternion(),
+  QI = new THREE.Quaternion(),
   D = V(0, 0, 0),
   J = ['pel', 'che', 'hed', 'lh', 'rh', 'le', 're', 'lf', 'rf', 'lk', 'rk'];
 // Dijelovi tijela se spajaju u gotove komade s bojom u vrhovima: malo poziva crtanja, isti izgled.
@@ -593,19 +594,25 @@ function draw(c) {
     a = j.pel,
     b = j.che;
   D.copy(b).sub(a).normalize();
+  // trup je uvijek jednako dug, a glava sjedi na njemu i prati njegov nagib
+  b.copy(a).addScaledVector(D, 0.49);
+  NB.copy(a).addScaledVector(D, 0.6);
+  NT.copy(j.hed).sub(NB).normalize().addScaledVector(D, 0.9).normalize();
+  j.hed.copy(NB).addScaledVector(NT, 0.175);
+  m.head.quaternion.setFromUnitVectors(UP, NT).slerp(QI, 0.35);
+  QT.setFromAxisAngle(UP, j.tw * 0.25);
+  m.head.quaternion.multiply(QT);
   Q.setFromUnitVectors(UP, D);
   QT.setFromAxisAngle(UP, j.tw);
   Q.multiply(QT);
   QT.setFromAxisAngle(UP, j.hw);
   m.tor.quaternion.copy(Q);
   m.hip.quaternion.copy(QT);
-  m.head.rotation.y = j.tw * 0.25;
   m.tor.position.copy(a);
   m.hip.position.copy(a);
   m.head.position.copy(j.hed);
-  NB.set(0, 0.115, 0).applyQuaternion(Q).add(b);
-  NT.copy(j.hed).y -= 0.05;
-  NT.z -= 0.012;
+  NB.addScaledVector(D, -0.02);
+  NT.multiplyScalar(-0.05).add(j.hed);
   seg(m.nk, NT, NB, 0.15);
   for (const s of ['l', 'r']) {
     const x = s === 'l' ? 1 : -1,

@@ -1,6 +1,7 @@
 // Verzija igre. Kod svake izmjene dodaj novi redak na vrh, a izbornik ga sam prikaže.
 
 const VERZIJE = [
+  ['1.9.1', '24. 12. 2026.', 'Vrat i glava prate tijelo, a ruke se u varci više ne križaju'],
   [
     '1.9',
     '24. 12. 2026.',
