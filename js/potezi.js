@@ -138,12 +138,14 @@ function botFeint(p, dt) {
     return true;
   }
   p.fc = (p.fc || 0) - dt;
-  if (p.fc > 0 || p.piv || safe > 0 || (FT && !FT.wait && FT.k)) return false;
+  const hs = HD && HD.v === p;
+  if ((p.fc > 0 && !(hs && p.fc < 1.2)) || p.piv || (safe > 0 && !hs) || (FT && !FT.wait && FT.k)) return false;
   const o = near(field(0), p),
     d = d2(o, p),
     s = dir(1),
     gd = Math.hypot(p.x - s * GX, p.z);
-  if (d < 1 || d > 1.95 || gd > 10.5 || gd < 5.4 || o.stun > 0 || o.bt > time || !front(o, p)) return false;
+  if (d < (hs ? 0.6 : 1) || d > 1.95 || gd > 10.5 || gd < 5.4 || o.stun > 0 || o.bt > time || !front(o, p))
+    return false;
   if (Math.random() > L.fn * dt) return false;
   const n = gd || 1,
     fx = (s * GX - p.x) / n,
@@ -196,6 +198,7 @@ function tackle(o, p, dt) {
     safe > 0 ||
     o.stun > 0 ||
     d > 1.5 ||
+    (!clean(o, p) && !behind(o, p)) ||
     p.vk > 0 ||
     Math.random() > LV().ta * dt * (Math.hypot(p.vx, p.vz) > 2 ? 1.5 : 1)
   )
@@ -209,7 +212,7 @@ function tackle(o, p, dt) {
 /* ---------- kontakt i prekršaji ---------- */
 // Loptu nitko ne može uzeti iz ruke: kontakt je uvijek faul i samo prekine napad, a s leđa je i karton.
 // Lopta se osvaja presijecanjem dodavanja. Isti gumb, kad je napadač predaleko, izbaci braniča na put lopte.
-const REACH = 1.85,
+const REACH = 1.7,
   CUTR = 0.95, // doseg ruku dok presijecaš
   HZ = [2.1, 1.6],
   front = (o, h) => {
@@ -217,7 +220,65 @@ const REACH = 1.85,
     return Math.abs(o.x - g) < Math.abs(h.x - g) + 0.15;
   },
   drib = (h) => (h.db || 0) > 0.5,
-  clean = (o, h) => !behind(o, h);
+  // kontakt vrijedi tek kad ga već držiš ispred sebe
+  clean = (o, h) => !!HD && HD.o === o && HD.v === h && HD.t > 0.3;
+
+/* ---------- držanje ---------- */
+// Branič koji stoji između napadača i gola drži ga rukama ispred sebe: napadač ne može naprijed i pomalo ide natrag.
+// Izmakne mu se u stranu, varkom ili pasom. Isto vrijedi za obje ekipe.
+let HD = null;
+function guardStep(dt) {
+  const v = B.mode === 'held' && !B.by.gk ? B.by : null;
+  if (!v || S || E || v.vk > 0 || PEN || SO || (safe > 0.45 && !TU)) return (HD = null);
+  const t = 1 - v.t,
+    G = { x: dir(v.t) * GX, z: 0 },
+    n = Math.hypot(G.x - v.x, v.z) || 1,
+    gx = (G.x - v.x) / n,
+    gz = -v.z / n;
+  let b = null,
+    bd = 1.3;
+  for (const o of field(t)) {
+    if (o.stun > 0 || o.fall > 0 || o.nh > time || o.cut > 0) continue;
+    const dx = o.x - v.x,
+      dz = o.z - v.z,
+      d = Math.hypot(dx, dz),
+      al = dx * gx + dz * gz,
+      sd = Math.abs(dx * gz - dz * gx),
+      me = o === ctrl && !t;
+    if (d < bd && al > 0.3 && sd < (me ? 0.72 : 0.5) + (HD && HD.o === o ? 0.12 : 0)) {
+      b = o;
+      bd = d;
+    }
+  }
+  if (!b) {
+    if (HD && (HD.g += dt) > 0.1) HD = null;
+    return;
+  }
+  if (!HD || HD.o !== b || HD.v !== v) HD = { o: b, v, t: 0, g: 0 };
+  HD.t += dt;
+  HD.g = 0;
+  const me = b === ctrl && !t,
+    lim = me ? 99 : t ? LV().hd : 1.1;
+  if (HD.t > lim) {
+    b.nh = time + 1.3; // predugo ga drži pa popusti
+    HD = null;
+    return;
+  }
+  // guraš jače ako gljivicu držiš prema njemu
+  const into = me ? -(inp.x * gx + inp.z * gz) : 0.4,
+    push = 0.35 + Math.max(0, into) * 1.1,
+    vn = v.vx * gx + v.vz * gz,
+    cap = v.t ? 0.3 : 0.7;
+  if (vn > cap) {
+    v.vx -= gx * (vn - cap);
+    v.vz -= gz * (vn - cap);
+  }
+  v.x -= gx * push * dt;
+  v.z -= gz * push * dt;
+  if (v.t) press = Math.min(0.9, press + dt * 0.5);
+  if (!me && !v.t && HD.t > 0.5) tip('drz', 'Drži te! Varaj ili dodaj', 2);
+  if (me && HD.t > 0.2) tip('dr2', 'Držiš ga! Prati ga gljivicom', 2.5);
+}
 const canDef = () =>
     poss === 1 &&
     !S &&
@@ -241,7 +302,7 @@ function cutAt(p) {
 function contact() {
   const p = ctrl;
   if (duelCd > 0 || !canDef() || p.stun > 0) return;
-  duelCd = 0.7;
+  duelCd = 0.9;
   sweep(500, 1200, 0.14);
   const h = B.mode === 'held' && !B.by.gk ? B.by : null,
     near_ = h && d2(p, h) <= REACH,
@@ -254,9 +315,17 @@ function contact() {
     p.cut = 0.42; // promašaj te na trenutak ostavi na mjestu
     return;
   }
-  if (!TU) return foul(p, h);
+  const ok = clean(p, h);
+  if (!TU) {
+    if (ok || behind(p, h)) return foul(p, h);
+    // skočio je na njega, a nije ga držao: napadač se izvuče
+    p.stun = 0.5;
+    tip('prvo', 'Prvo stani ispred njega, pa Kontakt kad pozeleni', 2.5);
+    return;
+  }
   if (ST[TU.i].f !== 'kont') return;
   if (behind(p, h)) return tutUi('Bio si iza njega, za to ide karton. Dođi mu sprijeda.');
+  if (!ok) return tutUi('Prerano! Stani ispred njega dok ga ruke ne uhvate i krug ne pozeleni.');
   thud(110, 0.6, 0.4);
   p.vx = p.vz = h.vx = h.vz = 0;
   tutOk();

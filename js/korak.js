@@ -113,6 +113,7 @@ function step(rdt) {
           else botBall(h, dt);
         }
       }
+      guardStep(dt);
       swapT -= rdt;
       if (poss === 1 && B.mode !== 'free' && !E && !S) {
         const n = near(field(0), B.p);
@@ -131,9 +132,11 @@ function step(rdt) {
       for (let j = i + 1; j < fl.length; j++) {
         const a = fl[i],
           b = fl[j],
-          d = d2(a, b) || 0.01;
-        if (d < 0.66 && !(a.h > 0) && !(b.h > 0) && !GRB && !(a.fall > 0) && !(b.fall > 0)) {
-          const m = 0.66 - d,
+          d = d2(a, b) || 0.01,
+          // držanje je na duljini ruke
+          md = HD && (a === HD.o || a === HD.v) && (b === HD.o || b === HD.v) ? 0.92 : 0.66;
+        if (d < md && !(a.h > 0) && !(b.h > 0) && !GRB && !(a.fall > 0) && !(b.fall > 0)) {
+          const m = md - d,
             x = ((a.x - b.x) / d) * m,
             z = ((a.z - b.z) / d) * m,
             w = a.piv && a.t === poss ? 0.12 : b.piv && b.t === poss ? 0.88 : 0.5;
@@ -173,6 +176,8 @@ function step(rdt) {
       }
     } else if (!shooting && on) {
       if (GRB && (p === GRB.o || p === GRB.v));
+      else if (HD && p === HD.o) look(p, HD.v.x, HD.v.z, dt * 1.5);
+      else if (HD && p === HD.v) look(p, HD.o.x, HD.o.z, dt);
       else if (CEL && p === CEL.p);
       else if (p.fall > 0);
       else if (p.vk > 0) look(p, p.x + p.vd.fx, p.z + p.vd.fz, dt * 1.6);
@@ -205,6 +210,12 @@ function step(rdt) {
       o.air = p.h > 0.05 ? 1 : 0;
     }
     if (p.mood && !(CEL && CEL.p === p)) o[p.mood] = 1;
+    if (HD && p === HD.o) {
+      o.push = Math.min(1, HD.t / 0.15);
+      delete o.up;
+      delete o.low;
+    }
+    if (HD && p === HD.v) o.shld = Math.min(1, HD.t / 0.2);
     if (GRB && p === GRB.o) o.hug = 1;
     if (GRB && p === GRB.v) o.held = 1;
     if (FT && FT.wait && p.t !== FT.t && v < 1.2) o.up = 1;
@@ -341,6 +352,8 @@ function step(rdt) {
     if (rC.visible) {
       rC.position.set(h.x, 0.028, h.z);
       rC.material.color.setHex(ok ? 0x3dff7c : 0xff2a3a);
+      const hold_ = HD && HD.o === ctrl && !ok;
+      if (hold_) rC.material.color.setHex(0xffffff);
       rC.material.opacity = ok ? 1 : 0.7;
       rC.scale.setScalar(ok ? 1.15 : 1);
     }

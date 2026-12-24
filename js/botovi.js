@@ -40,6 +40,8 @@ function back(p, s, t, dt) {
       return run(p, s * (GX - WING[0]), p.lane * WING[1], 5.4 * v, dt);
     }
     if (set) p.wt = (p.wt == null ? rnd(2, 5) : p.wt) - dt;
+    // branič mu je otišao pomoći drugome: odmah trči u prazan kut
+    if (set && p.wt > 0.2 && d2(mk, p) > 2.6 && Math.abs(mk.z) < Math.abs(p.z) - 1.6) p.wt = 0;
     if (p.wt <= 0) {
       p.wt = rnd(4.5, 8);
       if (!field(t).some((q) => q.wr > 0)) p.wr = rnd(1.7, 2.4);
@@ -204,6 +206,17 @@ function drive(p, s, gd, dt) {
     }
   }
   const o = near(field(0), p);
+  if (HD && HD.v === p) {
+    // drže ga: ide u stranu i traži izlaz
+    p.sw = (p.sw || 0) - dt;
+    if (p.sw <= 0) {
+      p.sw = rnd(0.4, 0.8);
+      const f1 = lane(p, { x: s * GX, z: p.z + 2.5 }, field(0)),
+        f2 = lane(p, { x: s * GX, z: p.z - 2.5 }, field(0));
+      p.sd = f1 + rnd(-0.4, 0.4) - p.z * 0.12 > f2 ? 1 : -1;
+    }
+    return run(p, p.x + s * 0.6, p.z + p.sd * 2, 4.7 * L.sp, dt);
+  }
   if (p.gap > 1.05 || p.go > 0) return run(p, s * (GX - arcX(p.tz) - 0.5), p.tz, (p.go > 0 ? 5.3 : 4.6) * L.sp, dt);
   // nema rupe: priđi braniču na udaljenost za varku
   const d = d2(o, p) || 1,
@@ -220,7 +233,13 @@ function botBall(p, dt) {
     o = near(field(0), p),
     od = d2(o, p);
   const wing = p.lane && atWing(p);
-  if (wing) run(p, s * (GX - 2.7), p.lane * 6.05, 4 * LV().sp, dt);
+  // krilo: čim vidi rupu, zaleti se prema sredini i skoči u kut
+  const cutIn = { x: s * (GX - 3.9), z: p.lane * 4.3 },
+    gapW = wing && lane(p, cutIn, field(0)) > 0.75;
+  if (gapW) {
+    p.go = Math.max(p.go || 0, 0.4);
+    run(p, cutIn.x, cutIn.z, 5.6 * LV().sp, dt);
+  } else if (wing) run(p, s * (GX - 2.7), p.lane * 6.05, 4 * LV().sp, dt);
   else drive(p, s, gd, dt);
   // pasiv: traži šut, a kad vrijeme istječe puca i izvana
   if (PV.on && (PV.left < 1.5 ? gd < 11 : PV.left <= 3 && gd < 8.8)) return botShot(p);
@@ -230,7 +249,7 @@ function botBall(p, dt) {
     const open = lane(p, { x: s * GX, z: 0 }, field(0)) > 0.5,
       q = LV().q;
     if (
-      wing ? gd < 6.9 && open && Math.random() < 0.6 : gd < 6.6 && (open ? Math.random() < 0.85 : gd < 6 && B.t > 1.6)
+      wing ? gd < 6.3 && open && Math.random() < 0.8 : gd < 6.6 && (open ? Math.random() < 0.85 : gd < 6 && B.t > 1.6)
     )
       return botShot(p);
     // izvana puca samo kad ga nitko ne čuva ili kad se napad oduži
@@ -241,6 +260,9 @@ function botBall(p, dt) {
     // kad privuče dva braniča, netko je sam: dodaje onome tko ima najviše mjesta i najbliži je golu
     const two = field(0).filter((m) => d2(m, p) < 1.9).length > 1,
       free_ = (m) => Math.min(3, d2(near(field(0), m), m)) - Math.hypot(m.x - s * GX, m.z) * 0.16 + (m.piv ? 0.5 : 0);
+    // slobodan čovjek blizu gola: dodaje odmah
+    const top = ms.reduce((a, c) => (free_(c) > free_(a) ? c : a));
+    if (free_(top) > 1.35 && Math.random() < LV().q * 1.2) return pass(p, top);
     if (two ? Math.random() < 0.7 : press > 0.5 || Math.random() < (wing ? 0.12 : 0.2)) {
       const b = ms.slice().sort((a, c) => free_(c) - free_(a));
       pass(p, Math.random() < 0.75 ? b[0] : pick(ms));

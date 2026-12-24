@@ -54,7 +54,7 @@ function aimBot(k) {
         L.um * smp +
         L.aim * 0.7 * far +
         rnd(0, 0.45) +
-        (ty === 2 ? (out ? 0.45 : -0.3) : ty === 1 ? (out ? -0.2 : -0.12) : 0);
+        (ty === 2 ? (out && !(k.dv < -0.5) ? 0.12 : -0.35) : ty === 1 ? (out ? -0.2 : -0.12) : 0);
     if (v > bv) {
       bv = v;
       b = { arm: i, s: side, y, ty };

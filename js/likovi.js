@@ -739,6 +739,31 @@ function pose(c, o) {
     t.lh.set(0.18, 2.16, 0.18);
     t.rh.set(-0.18, 2.16, 0.18);
   }
+  if (o.push) {
+    // ruke ispred, dlanovi na prsima napadača, kratki odgurivanja
+    const k = o.push,
+      w = Math.max(0, Math.sin(o.t * 9)) * 0.07;
+    t.pel.y -= 0.09 * k;
+    t.che.y -= 0.1 * k;
+    t.che.z += 0.12 * k;
+    t.hed.y -= 0.1 * k;
+    t.hed.z += 0.1 * k;
+    t.lh.lerp(V(0.17, 1.27, 0.54 + w), k);
+    t.rh.lerp(V(-0.17, 1.3, 0.56 + w), k);
+    t.lf.x += 0.12 * k;
+    t.rf.x -= 0.12 * k;
+    t.tw *= 1 - k;
+  }
+  if (o.shld) {
+    // napadač čuva loptu tijelom: lijevo rame naprijed, lopta otraga
+    const k = o.shld;
+    t.tw = lerp(t.tw, -0.75, k);
+    t.hw = lerp(t.hw, -0.4, k);
+    t.che.z += 0.06 * k;
+    t.lh.lerp(V(0.2, 1.2, 0.4), k);
+    if (o.drib != null) t.rh.lerp(V(-0.47, t.rh.y, -0.02), k);
+    else t.rh.lerp(V(-0.42, 1.08, -0.16), k);
+  }
   if (o.hug) {
     // branič obuhvati napadača objema rukama
     const w = Math.sin(o.t * 13) * 0.03;

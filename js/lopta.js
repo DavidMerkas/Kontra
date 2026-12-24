@@ -247,11 +247,11 @@ function ball(dt) {
       p.dt = (o + dt * HZ[p.t]) % 1;
       if (p.dt < o && dr) thud(105, 0.16, 0.05);
       p.dy = 0.115 + 0.85 * 4 * p.dt * (1 - p.dt);
-      const w = V(
-        Math.cos(p.yaw) * -0.33 + Math.sin(p.yaw) * 0.5,
-        p.dy,
-        Math.sin(p.yaw) * 0.33 + Math.cos(p.yaw) * 0.5,
-      );
+      // kad ga drže, loptu vodi dalje od braniča, uz bok
+      p.hs = cl((p.hs || 0) + (HD && HD.v === p ? dt : -dt) / 0.2, 0, 1);
+      const sb = 0.33 + p.hs * 0.14,
+        fb = 0.5 - p.hs * 0.55,
+        w = V(Math.cos(p.yaw) * -sb + Math.sin(p.yaw) * fb, p.dy, Math.sin(p.yaw) * sb + Math.cos(p.yaw) * fb);
       w.x += p.x;
       w.z += p.z;
       h0.lerp(w, p.db);

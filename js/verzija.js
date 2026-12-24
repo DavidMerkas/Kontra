@@ -2,6 +2,11 @@
 
 const VERZIJE = [
   [
+    '1.11',
+    '24. 12. 2026.',
+    'Obrana rukama: stani ispred napadača i prati ga, a igrač ga drži i gura natrag. Kontakt radi tek kad ga držiš. Botovi brže vide rupu i krilo',
+  ],
+  [
     '1.10',
     '24. 12. 2026.',
     'Napadači stvarno napadaju: traže rupu, idu jedan na jedan i varaju, a kad privuku dvojicu, dodaju slobodnom. Obrana se više ne brani sama',

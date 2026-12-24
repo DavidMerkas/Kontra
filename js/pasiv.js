@@ -32,7 +32,7 @@ function pasStep(dt) {
   if (S || E || B.mode === 'shot') return pasReset();
   if (B.mode === 'free' || (B.mode === 'held' && B.by.gk)) return;
   if (!PV.on) {
-    PV.t += dt;
+    PV.t += dt * (HD && HD.t > 0.4 ? 1.8 : 1); // dok ga držiš, pasiv dolazi brže
     if (PV.t > PAS_T) {
       pasOn();
       whistle(0.2);

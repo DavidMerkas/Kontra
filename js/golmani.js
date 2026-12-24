@@ -131,7 +131,9 @@ function keepers(dt, rdt) {
       if (t === 1 && S && S.out) d = S.out === 1 ? 3 : S.t < 0.24 ? 1.9 : 0.6;
       if (t === 0 && canOut() && inp.shoot) d = 3;
       const m = (d > k.d ? 5.6 : d < k.d && S ? 5 : 3) * dt;
+      const was = k.d;
       k.d += cl(d - k.d, -m, m);
+      if (dt > 0) k.dv = (k.d - was) / dt; // izlazi li ili se već vraća
     }
     if (lock && B.f.type === 2 && !B.kd && B.f.t > 0.12 && k.d > 0.6) {
       const f = B.f;

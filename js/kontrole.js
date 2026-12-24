@@ -392,7 +392,8 @@ function how() {
           ['Pivot i krilo', 'Tko digne ruku, sam je. Pivot je na crti, a vanjski nekad istrči u kut'],
           ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
           ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
-          ['Obrana', 'Kontakt je faul i samo prekine napad. Sprijeda je bez kazne, s leđa je karton'],
+          ['Obrana', 'Stani između igrača i gola i prati ga: ruke ga same drže i guraju natrag, a pasiv dolazi brže'],
+          ['Kontakt', 'Faul koji prekine napad. Radi tek kad ga držiš i krug pozeleni. S leđa je karton'],
           ['Njihova varka', 'Kad se nagne u stranu, krug pocrveni. Pričekaj, pa Kontakt kad opet pozeleni'],
           ['Uzmi loptu', 'Presijeci dodavanje: stani na put i stisni Kontakt dok lopta leti'],
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
@@ -411,7 +412,8 @@ function how() {
             'Zaustave te',
             'Akciju biraš klikom ili tipkama 1, 2 i 3. Dodaj kad suigrač digne ruku, razmaknica kreće odmah',
           ],
-          ['Obrana', 'Klik uz napadača je faul i samo prekine napad. S leđa je karton. Q mijenja igrača'],
+          ['Obrana', 'Stani između igrača i gola i prati ga: ruke ga same drže i guraju natrag, a pasiv dolazi brže'],
+          ['Kontakt', 'Klik je faul koji prekine napad. Radi tek kad ga držiš. S leđa je karton. Q mijenja igrača'],
           ['Njihova varka', 'Kad se nagne u stranu, krug pocrveni. Pričekaj, pa klikni kad opet pozeleni'],
           ['Uzmi loptu', 'Presijeci dodavanje: stani na put i klikni dok lopta leti'],
           ['Pasiv', 'Treći faul ili predug napad: šest sekundi za šut, inače lopta ide drugima'],
@@ -511,7 +513,7 @@ function quit() {
   $('gl').classList.remove('on');
   $('gb').hidden = true;
   $('ak').hidden = true;
-  GRB = FT = CEL = null;
+  GRB = FT = CEL = HD = null;
   $('hud').hidden = $('tu').hidden = $('end').hidden = true;
   $('menu').hidden = false;
   page('main');

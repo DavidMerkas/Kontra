@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, ln koliko mu treba da ispruži nogu, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, hd koliko te dugo mogu držati, ln koliko mu treba da ispruži nogu, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -15,6 +15,7 @@ const DF = [
       pr: 1.4,
       ca: 0.18,
       cb: 0.07,
+      hd: 0.9,
       fk: 0.4,
       ft: 0.44,
       fn: 0.8,
@@ -42,9 +43,10 @@ const DF = [
       pr: 0.92,
       ca: 0.15,
       cb: 0.1,
+      hd: 1.5,
       fk: 0.42,
       ft: 0.36,
-      fn: 1.6,
+      fn: 1.2,
       vi: 0.16,
       er: 0.125,
       co: 1.18,
@@ -59,19 +61,20 @@ const DF = [
       hp: 0.32,
     },
     {
-      sp: 1.1,
+      sp: 1.07,
       th: 0.2,
       aim: 0.82,
-      du: 0.79,
+      du: 0.83,
       pre: 0.75,
       gr: 0.11,
       rs: 1.45,
       pr: 0.65,
       ca: 0.12,
       cb: 0.13,
+      hd: 2.2,
       fk: 0.55,
       ft: 0.3,
-      fn: 3.4,
+      fn: 2.2,
       vi: 0.21,
       er: 0.07,
       co: 1.24,
@@ -97,6 +100,7 @@ const DF = [
     pr: 1,
     ca: 0.15,
     cb: 0.1,
+    hd: 1.5,
     fk: 0,
     ft: 0.36,
     fn: 0,
@@ -181,6 +185,7 @@ function give(p, s = 0.7) {
   B.lt = p.t;
   AUT = null;
   TK = null;
+  HD = null;
   B.mode = 'held';
   B.by = p;
   B.t = 0;
@@ -192,7 +197,7 @@ function give(p, s = 0.7) {
     possT = 0;
     pasReset();
   }
-  p.think = rnd(0.5, 1);
+  p.think = p.t && mode === 'igra' ? LV().th * 0.5 + rnd(0.05, 0.2) : rnd(0.5, 1);
   if (p.t === 0 && !p.gk) ctrl = p;
   tr.forEach((m) => (m.visible = false));
 }
@@ -201,7 +206,8 @@ function kick(t) {
   RQ = null;
   vkCd = 0;
   all.forEach(
-    (p) => (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = p.bt = p.fc = p.vw = p.go = p.dt_ = p.idle = 0),
+    (p) =>
+      (p.vk = p.bo = p.vt = p.fall = p.block = p.cut = p.wr = p.bt = p.fc = p.vw = p.go = p.dt_ = p.idle = p.nh = 0),
   );
   GRB = FT = CEL = null;
   $('ak').hidden = true;
@@ -232,11 +238,7 @@ function kick(t) {
   whistle();
   camera(1);
   if (t === 0) tip('go', touch ? 'Zeleni krug: čist pas' : 'WASD trči, E dodaje');
-  else
-    tip(
-      'def',
-      touch ? 'Kontakt prekine napad, loptu uzimaš presijecanjem' : 'Klik prekine napad, loptu uzimaš presijecanjem',
-    );
+  else tip('def', touch ? 'Stani ispred njega i prati ga gljivicom' : 'Stani ispred njega i prati ga');
 }
 function tip(k, s, sec = 3) {
   if (mode === 'tut') return;

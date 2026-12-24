@@ -51,8 +51,8 @@ const ST = [
     k: 'polje',
     f: 'kont',
     n: 'Zaustavi napad',
-    m: 'Priđi mu sprijeda i stisni Kontakt kad krug pozeleni. To je faul, ali prekine napad.',
-    d: 'Priđi mu sprijeda i klikni kad krug pozeleni. To je faul, ali prekine napad.',
+    m: 'Stani ispred njega i prati ga gljivicom. Ruke ga same drže. Kad krug pozeleni, stisni Kontakt.',
+    d: 'Stani ispred njega i prati ga. Ruke ga same drže. Kad krug pozeleni, klikni.',
   },
   {
     k: 'polje',
@@ -162,6 +162,8 @@ function tutField(dt) {
     const o = Bt[1];
     if (B.by === o && !TU.done) run(o, -1.5 + Math.sin(TU.t * 0.6) * 1.5, Math.sin(TU.t * 0.9) * 2.5, 1.9, dt);
     else go(o, 0, 0, 0, dt);
+    if (!TU.done) guardStep(dt);
+    else HD = null;
   }
 }
 function tutOk() {
