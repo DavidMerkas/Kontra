@@ -2,7 +2,7 @@
 
 /* ---------- težine ---------- */
 // sp brzina botova, th razmak odluka, aim koliko često gađa praznu stranu, du trajanje leta, pre vrijeme za orijentaciju,
-// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, hd koliko te dugo mogu držati, bc koliko često igraju brzi centar, lg koliko kasne natrag kad izgube loptu, ln koliko mu treba da ispruži nogu, rd čitanje varki
+// gr/rs doseg i brzina njihovog golmana, pr koliko brzo ti uzmu loptu, ca/as hvatanje i pomoć gljivici, cb koliko precizno njihov golman hvata, um koliko strijelci uče o tebi, co koliko blizu stativi gađaju, er njihova greška, vi kad se pokaže crveni krug, fn koliko često varaju, ft koliko traje lažni korak, fk koliko nasjedaju tvoji suigrači, hd koliko te dugo mogu držati, bc koliko često igraju brzi centar, lg koliko kasne natrag kad izgube loptu, gs koliko često pucaju s poda, ln koliko mu treba da ispruži nogu, rd čitanje varki
 const DF = [
     {
       sp: 0.92,
@@ -15,6 +15,7 @@ const DF = [
       pr: 1.4,
       ca: 0.18,
       cb: 0.07,
+      gs: 0.15,
       lg: 1.6,
       bc: 0.12,
       hd: 0.9,
@@ -45,6 +46,7 @@ const DF = [
       pr: 0.92,
       ca: 0.15,
       cb: 0.1,
+      gs: 0.25,
       lg: 1.4,
       bc: 0.3,
       hd: 1.5,
@@ -75,6 +77,7 @@ const DF = [
       pr: 0.65,
       ca: 0.12,
       cb: 0.13,
+      gs: 0.32,
       lg: 1.15,
       bc: 0.45,
       hd: 2.2,
@@ -106,6 +109,7 @@ const DF = [
     pr: 1,
     ca: 0.15,
     cb: 0.1,
+    gs: 0,
     lg: 1,
     bc: 0,
     hd: 1.5,
@@ -234,6 +238,7 @@ function kick(t) {
         p.idle =
         p.nh =
         p.lag =
+        p.stp =
           0),
   );
   GRB = FT = CEL = HD = CT = null;

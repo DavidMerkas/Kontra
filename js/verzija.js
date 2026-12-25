@@ -2,6 +2,11 @@
 
 const VERZIJE = [
   [
+    '1.13',
+    '25. 12. 2026.',
+    'Dva šuta: kratko stisni za brzi šut s poda, drži za skok šut. I protivnici nekad pucaju s poda',
+  ],
+  [
     '1.12',
     '24. 12. 2026.',
     'Ti biraš kome golman baca, pa možeš u kontru. Nakon gola nema više stvaranja na sredini: golman baci loptu na centar, a tko se ne vrati na vrijeme ostane iza',

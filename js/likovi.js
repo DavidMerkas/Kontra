@@ -713,6 +713,15 @@ function pose(c, o) {
     t.lf.set(0.08, 0.1, -0.22);
     t.rf.set(-0.18, 0.5, -0.1);
   }
+  if (o.stp) {
+    // iskorak: suprotna noga naprijed, težina ide u loptu
+    const k = o.stp;
+    t.lf.lerp(V(0.12, 0.08, 0.5), k);
+    t.rf.lerp(V(-0.14, 0.1, -0.36), k);
+    t.pel.y -= 0.08 * k;
+    t.che.y -= 0.08 * k;
+    t.hed.y -= 0.08 * k;
+  }
   if (o.arm != null) {
     const i = Math.min(2, o.arm | 0),
       f = o.arm - i;

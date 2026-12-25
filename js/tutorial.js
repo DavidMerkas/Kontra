@@ -14,8 +14,8 @@ const ST = [
     k: 'sut',
     y: 0,
     n: 'Jaki šut',
-    m: 'Kad ekran pozeleni, tapni kut gola. Ovdje igrač skače sam, a u tekmi stisneš Šut.',
-    d: 'Kad ekran pozeleni, klikni kut gola. Ovdje igrač skače sam, a u tekmi klikneš za skok.',
+    m: 'Kad ekran pozeleni, tapni kut gola. Ovdje igrač skače sam, a u tekmi držiš Šut.',
+    d: 'Kad ekran pozeleni, klikni kut gola. Ovdje igrač skače sam, a u tekmi držiš klik.',
     g: 1,
   },
   {
@@ -364,6 +364,16 @@ function botShot(p, pen) {
   want.m = false;
   hold = 0;
   E = { p, pen, zi: !pen && zicer(p, 0), t: 0, fake: Math.random() < 0.15 + LV().um * 0.35 };
+  // i protivnici nekad opale s poda, bez skoka: manje vremena, ali ide niže i lakše se blokira
+  E.gr =
+    !pen &&
+    mode === 'igra' &&
+    !p.piv &&
+    !atWing(p) &&
+    Math.hypot(p.x + GX, p.z) > 6.2 &&
+    d2(near(field(0), p), p) > 1.3 &&
+    Math.random() < LV().gs;
+  if (E.gr) E.fake = false;
   E.pre = E.pre0 = pen ? 0.35 : mode === 'igra' ? (seenGk++ < 3 ? 1.5 : 1.05) * LV().pre : 0.6;
   view = 'gk';
   sweep(1600, 300);
@@ -384,6 +394,10 @@ function botShot(p, pen) {
     }
   }
   if (pen) return;
+  if (E.gr) {
+    E.pre = E.pre0 = E.pre * 0.8;
+    if (mode === 'igra') shout('Brani!', '#f4f7ff', 'Šut s poda');
+  }
   if (E.zi && Math.abs(p.z) < 4) tip('iz', touch ? 'Drži Izađi i zatvori kut' : 'Drži klik i zatvori kut', 3);
   else if (tips.gk) tip('leg', 'Dolje u stranu ide noga', 3);
   else tip('gk', 'Ruke na crveni krug', 3);
@@ -400,12 +414,15 @@ function botShotStep(dt) {
     return;
   }
   const u = (E.t += dt) / T_AIR;
-  if (!E.pen) {
+  if (E.gr) {
+    go(p, -GX - p.x, -p.z, 2.4, dt);
+    p.stp = 0.45;
+  } else if (!E.pen) {
     p.h = 0.68 * 4 * u * (1 - u);
     leap(p, -1, dt);
   }
   look(p, g, 0, dt * 2);
-  if (E.t >= (E.fake ? 0.52 : 0.4)) {
+  if (E.t >= (E.gr ? 0.26 : E.fake ? 0.52 : 0.4)) {
     const k = kp[0],
       L = LV(),
       q = aimBot(k),
@@ -425,6 +442,7 @@ function botShotStep(dt) {
         (E.pen ? rnd(0.56, 0.65) : rnd(0.6, 0.86) * cl(Math.hypot(g - p.x, p.z) / 7.2, 0.92, 1.08)) *
         (kd() === 'gol' ? [1.5, 1, 0.82][O.brz] : L.du);
     fire(p, V(g, y, z), 0, du * [1, 1.12, 1.55][ty], ty);
+    B.f.gr = E.gr;
     B.f.arm = shotBy.arm = q.arm;
     B.f.pen = E.pen;
     if (ty === 2 && mode !== 'tut') shout('Lob!', '#a9b8e0', k.d > 1.2 ? 'Natrag na crtu' : 'Ruke gore');

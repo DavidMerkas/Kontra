@@ -358,7 +358,8 @@ function ball(dt) {
     const df = f.by.t ? 0 : 1;
     if (f.u < f.uk)
       for (const o of field(df))
-        if (Math.hypot(o.x - B.p.x, o.z - B.p.z) < 0.36 && B.p.y < 2.26 + o.h) {
+        // šut s poda je brz, pa branič stigne zatvoriti samo ono što mu je ravno na tijelu
+        if (Math.hypot(o.x - B.p.x, o.z - B.p.z) < (f.gr ? 0.25 : 0.36) && B.p.y < 2.26 + o.h) {
           thud(130, 0.6, 0.4);
           {
             // odbije se kao od ruku: sredina natrag, rub u stranu

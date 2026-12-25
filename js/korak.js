@@ -17,7 +17,17 @@ function step(rdt) {
   }
   let dt =
     rdt *
-    (S ? T_S : E ? (E.pre > 0 ? 0.05 : 0.36) : (hold > 0.25 && !dead) || (B.mode === 'shot' && !B.f.by.t) ? 0.6 : 1);
+    (S
+      ? S.gr
+        ? 0.8
+        : T_S
+      : E
+        ? E.pre > 0
+          ? 0.05
+          : 0.36
+        : (hold > 0.25 && !dead) || (B.mode === 'shot' && !B.f.by.t)
+          ? 0.6
+          : 1);
   if (stopF > 0) {
     stopF -= rdt;
     dt = rdt * 0.03;
@@ -36,6 +46,7 @@ function step(rdt) {
     duelCd -= rdt;
     vkCd -= rdt;
     cutStep(rdt);
+    pressStep(rdt);
     for (const p of [...squad(0), ...squad(1)])
       if (p.out > 0) {
         p.out -= dt;
@@ -202,10 +213,15 @@ function step(rdt) {
     if (poss !== p.t && !p.mood && d2(p, B.p) < 4) o.low = 1;
     if (shooting) {
       const w = S || E;
-      o.air = w.pen ? 0 : 1;
+      o.air = w.pen || w.gr ? 0 : 1;
       o.arm = Math.min(1, w.t / 0.16);
       if (w.fake) o.arm = w.t < 0.3 ? Math.min(1.5, w.t / 0.17) : 1;
       o.run = null;
+    }
+    if (p.stp > 0) {
+      p.stp -= dt;
+      o.stp = Math.min(1, p.stp / 0.15);
+      delete o.run;
     }
     if (p.cut > 0) o.up = 1;
     if (p.rel > 0) {
@@ -419,7 +435,7 @@ function step(rdt) {
     }
     S.g = g;
   }
-  const gr = !!S && S.q > 0.85;
+  const gr = !!S && !S.gr && S.q > 0.85;
   if (gr !== wasG) {
     wasG = gr;
     $('gl').classList.toggle('on', gr);
@@ -427,7 +443,7 @@ function step(rdt) {
   }
   if (!S) aim.g.visible = false;
   for (const z of ZN) {
-    z.visible = !!S && (!TU || ST[TU.i].y === z.ty);
+    z.visible = !!S && !S.gr && (!TU || ST[TU.i].y === z.ty);
     if (S) {
       const on = S.aim && S.type === z.ty,
         hot = z.ty === 2 && kp[1].d > 1.4;

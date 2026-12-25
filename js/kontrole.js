@@ -58,7 +58,7 @@ function ui(can) {
   if (m === 'd' || m === 'D') lab(a, 'kont', 'Kontakt');
   else if (m === 'e') lab(a, 'van', 'Izađi', touch ? 'drži' : 'drži klik');
   else if (m === 'k') lab(a, 'kreni', 'Kreni');
-  else lab(a, 'sut', 'Šut');
+  else lab(a, 'sut', 'Šut', m === 'a' ? 'drži: skok' : '');
   m === 'd' ? lab(b, 'drugi', 'Drugi') : lab(b, 'pas', 'Pas');
   a.classList.toggle('off', m === 'o' || m === 'w');
   drawStick();
@@ -67,7 +67,7 @@ function act() {
   if (FT && FT.wait) return choose(null);
   if (E || view === 'gk') return;
   if (poss === 1 && !S) contact();
-  else tryShot();
+  else shotPress();
 }
 function quick() {
   if (FT && FT.wait) return choose(null);
@@ -296,6 +296,8 @@ const up = (e) => {
     drawStick();
   }
   if (shootId === e.pointerId) {
+    if (e.type === 'pointerup') shotUp();
+    SP = null;
     shootId = null;
     inp.shoot = false;
     $('sh').classList.remove('dn');
@@ -304,7 +306,7 @@ const up = (e) => {
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 function reset() {
-  stick = null;
+  stick = SP = null;
   shootId = null;
   inp.shoot = false;
   inp.x = inp.z = 0;
@@ -349,7 +351,10 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => {
   delete keys[e.code];
   kb();
-  if (e.code === 'Space') inp.shoot = false;
+  if (e.code === 'Space') {
+    inp.shoot = false;
+    shotUp();
+  }
 });
 const PL = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',
   PS = $('pa').innerHTML;
@@ -392,7 +397,11 @@ function how() {
           ['Trči i dodaj', 'Lijevi palac trči, Pas dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Kad krug oko braniča pozeleni, prevari ga i prođi'],
           ['Pivot i krilo', 'Tko digne ruku, sam je. Pivot je na crti, a vanjski nekad istrči u kut'],
-          ['Šut', 'Stisni Šut pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
+          ['Šut', 'Kratko stisni za brzi šut s poda, gljivica gore ili dolje bira stranu'],
+          [
+            'Skok šut',
+            'Drži Šut da skoči, pa tapni kut gola kad pozeleni. Iznad gola je lob, ispred gola odbijena od poda',
+          ],
           ['Zaustave te', 'Odaberi akciju i suigrač krene sam. Dodaj mu kad digne ruku. Kreni nastavlja bez akcije'],
           ['Obrana', 'Stani između igrača i gola i prati ga: ruke ga same drže i guraju natrag, a pasiv dolazi brže'],
           ['Kontakt', 'Faul koji prekine napad. Radi tek kad ga držiš i krug pozeleni. S leđa je karton'],
@@ -410,7 +419,11 @@ function how() {
           ['Trči i dodaj', 'WASD ili strelice, E dodaje. Zeleni krug oko suigrača znači čist put'],
           ['Varka', 'Stisni R kad krug oko braniča pozeleni'],
           ['Pivot i krilo', 'Tko digne ruku, sam je. Pivot je na crti, a vanjski nekad istrči u kut'],
-          ['Šut', 'Klikni za skok pa klikni kut gola kad pozeleni. Iznad gola je lob, ispred gola od poda'],
+          ['Šut', 'Kratak klik je brzi šut s poda, W ili S bira stranu'],
+          [
+            'Skok šut',
+            'Drži klik da skoči, pa klikni kut gola kad pozeleni. Iznad gola je lob, ispred gola odbijena od poda',
+          ],
           [
             'Zaustave te',
             'Akciju biraš klikom ili tipkama 1, 2 i 3. Dodaj kad suigrač digne ruku, razmaknica kreće odmah',
@@ -774,6 +787,8 @@ window.kontra = {
   kp,
   pass,
   tryShot,
+  shotPress,
+  shotUp,
   lane,
   field,
   get S() {
